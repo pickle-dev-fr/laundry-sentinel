@@ -1,0 +1,10 @@
+# ESPHome
+firmware/.esphome/
+firmware/secrets.yaml
+# KiCad
+hardware/**/*-backups/
+hardware/**/_autosave-*
+hardware/**/*.kicad_prl
+hardware/**/fp-info-cache
+hardware/**/~*.lck
+hardware/**/production/
