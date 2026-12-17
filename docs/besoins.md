@@ -1,6 +1,6 @@
 # Cahier des besoins : laundry-sentinel
 
-> Version 0.1 du 17/12/2026 : brouillon de cadrage, à valider.
+> Version 0.2 du 17/12/2026 : brouillon de cadrage, à valider.
 
 ## 1. Contexte et objectif
 
@@ -47,7 +47,7 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 | N-04 | Supporter l'humidité d'une buanderie (boîtier fermé, pas d'exigence d'étanchéité)                   |
 | N-05 | Mise à jour du firmware par le Wi-Fi (OTA)                                                         |
 | N-06 | Aucun secret dans le dépôt : identifiants Wi-Fi et topic ntfy dans `secrets.yaml`, ignoré par git  |
-| N-07 | Composants disponibles chez JLCPCB/LCSC et soudables à la main pour un prototype                   |
+| N-07 | Composants disponibles chez LCSC ; PCB nu commandé chez JLCPCB ; tout soudé à la main (voir § 6 bis) |
 | N-08 | Coût du boîtier assemblé sous 15 € visé (PCB compris, hors frais de port)                          |
 
 ## 5. Architecture
@@ -80,6 +80,18 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 | CAO électronique | KiCad 10, assisté par le serveur MCP KiCAD-MCP-Server             | Open source, standard du libre                                                                             |
 | Boîtier        | Impression 3D, aimants néodyme                                       | Sur mesure, sans perçage                                                                                   |
 
+## 6 bis. Contraintes de fabrication
+
+- Pas de prototype sur breadboard : on passe directement du schéma au PCB.
+- Le PCB arrive nu, et tous les CMS sont soudés à la main par quelqu'un qui débute en CMS.
+- Conséquences sur le schéma :
+  - passifs en boîtier 0805 au minimum ;
+  - circuits à pattes visibles (SOT-23, SOT-223, SOIC) dès que possible ;
+  - tous les composants d'un seul côté de la carte ;
+  - points de test et connecteur de programmation accessibles.
+- Le boîtier est imprimé en 3D (PLA ou PETG, buse 0,4 mm, jeu de 0,2 mm), puis livré en STL et en 3MF.
+- La calibration se fait sur la carte finale, grâce aux réglages modifiables depuis Home Assistant (F-06 et F-08).
+
 Solution écartée : le **capteur de vibration à bille (SW-420)**. Il ne donne qu'un signal tout ou rien, trop grossier pour distinguer une pause d'une vraie fin de cycle.
 
 ## 7. Algorithme de détection (première approche)
@@ -98,14 +110,13 @@ Solution écartée : le **capteur de vibration à bille (SW-420)**. Il ne donne 
 | Jalon | Contenu                                                                                                   | Sortie attendue                          |
 | ----- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | J0    | Cadrage (ce document)                                                                                     | Besoins validés                          |
-| J1    | Prototype sur breadboard : carte de dev ESP32-C3, module accéléromètre, ESPHome, ntfy                       | Notification reçue à la fin d'un vrai cycle |
-| J2    | Calibration : mesures sur 3 à 5 cycles de programmes différents                                            | Seuils par défaut fiables                |
-| J3    | Schéma KiCad, avec contrôle des règles électriques (ERC)                                                   | Schéma relu                              |
-| J4    | PCB, contrôle des règles de conception (DRC), fichiers de fabrication, commande JLCPCB                      | PCB reçus                                |
-| J5    | Boîtier 3D, assemblage, essais                                                                             | Boîtier v1 en service                    |
-| J6    | Intégration Home Assistant (quand le serveur est prêt)                                                     | Automatisations en place                 |
-
-On valide la détection sur breadboard (J1, J2) **avant** de dessiner le PCB. Un mauvais choix d'accéléromètre coûte alors 3 € et non une série de PCB.
+| J1    | Schéma KiCad, avec contrôle des règles électriques (ERC)                                                   | Schéma relu                              |
+| J2    | PCB, contrôle des règles de conception (DRC), fichiers de fabrication, commande JLCPCB et LCSC              | PCB et composants reçus                  |
+| J3    | Firmware ESPHome et ntfy, écrit pendant la livraison                                                       | Firmware prêt à flasher                  |
+| J4    | Soudure, premier flash, essais                                                                             | Carte fonctionnelle                      |
+| J5    | Boîtier 3D, à partir du modèle 3D exporté par KiCad                                                        | Boîtier v1 en service                    |
+| J6    | Calibration sur 3 à 5 vrais cycles                                                                         | Seuils par défaut fiables                |
+| J7    | Intégration Home Assistant (quand le serveur est prêt)                                                     | Automatisations en place                 |
 
 ## 9. Questions ouvertes
 
@@ -114,5 +125,5 @@ On valide la détection sur breadboard (J1, J2) **avant** de dessiner le PCB. Un
 - Le Wi-Fi capte-t-il bien à cet endroit (buanderie, cave) ?
 - ntfy : utiliser ntfy.sh, public, ou une instance auto-hébergée sur le serveur ?
 - Faut-il aussi gérer un sèche-linge (F-11) ?
-- Quel matériel as-tu déjà : une carte ESP32, des modules capteurs, un fer à souder ?
-- Pour le PCB : soudure à la main, ou assemblage par JLCPCB ?
+- Quel matériel de soudure as-tu (flux, tresse, brucelles) ? Une plaque chauffante est-elle envisageable ?
+- Le modèle de l'imprimante 3D, pour affiner les tolérances.
