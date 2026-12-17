@@ -5052,7 +5052,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "680"
 			(at 201.93 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5131,7 +5131,7 @@
 				)
 			)
 		)
-		(property "Value" "LED verte"
+		(property "Value" "LED jaune-vert (Vf~2V)"
 			(at 73.66 184.15 0)
 			(show_name no)
 			(do_not_autoplace no)
