@@ -1,6 +1,6 @@
 # Cahier des besoins : laundry-sentinel
 
-> Version 0.2 du 17/12/2026 : brouillon de cadrage, à valider.
+> Version 0.3 du 17/12/2026 : brouillon de cadrage, à valider.
 
 ## 1. Contexte et objectif
 
@@ -73,12 +73,25 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 | Bloc           | Proposition                                                         | Raison                                                                                                     |
 | -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | MCU            | ESP32-C3, module ESP32-C3-WROOM-02                                  | Wi-Fi, bien pris en charge par ESPHome, pas cher. Ses pattes latérales se soudent à la main                 |
-| Accéléromètre  | À choisir à l'étape schéma, parmi LIS3DH, BMI160 et MPU-6050        | Critères : prise en charge par ESPHome, stock LCSC, interruption sur mouvement. Le MPU-6050 n'est plus fabriqué |
-| Alimentation   | USB-C (récepteur seul, résistances 5,1 kΩ sur CC) et LDO 3,3 V, 500 mA minimum | Le Wi-Fi tire des pointes de courant. Éviter l'AMS1117, dont la chute de tension est trop forte                 |
+| Accéléromètre  | **LIS3DH** (LGA-16, 3 × 3 mm), en I2C à l'adresse 0x18           | Pris en charge officiellement par ESPHome, avec interruption de mouvement. BMI160 en fin de vie, MPU-6050 plus fabriqué |
+| Alimentation   | USB-C 16 broches (5,1 kΩ sur CC, protection ESD USBLC6-2SC6) et LDO AP2112K-3.3 (600 mA) | Le Wi-Fi tire des pointes de courant. Éviter l'AMS1117, dont la chute de tension est trop forte                 |
 | Programmation  | USB natif de l'ESP32-C3, sans puce USB-série                         | Moins de composants                                                                                        |
 | Firmware       | ESPHome, avec `http_request` pour ntfy                               | YAML lisible, OTA, intégration Home Assistant                                                               |
 | CAO électronique | KiCad 10, assisté par le serveur MCP KiCAD-MCP-Server             | Open source, standard du libre                                                                             |
 | Boîtier        | Impression 3D, aimants néodyme                                       | Sur mesure, sans perçage                                                                                   |
+
+## 6 ter. Décisions du 17/12/2026
+
+- v1 alimentée en USB, toujours connectée. La batterie rechargeable viendra en v2 : les interruptions du LIS3DH sont déjà sur IO3 et IO1, qui peuvent réveiller l'ESP32-C3 de son sommeil.
+- Un seul bouton (BOOT, IO9) :
+  - maintenu au branchement : mode flash ;
+  - appui long de 5 s : redémarrage (géré par le firmware) ;
+  - pour un redémarrage forcé, il suffit de débrancher.
+- Une seule LED d'état : les différents états se distinguent par leur rythme de clignotement.
+- Pas de connecteur supplémentaire : pas de capteur de porte en v1, donc F-10 est reporté.
+- Fixation : aimant collé dans le boîtier imprimé, posé sur la machine.
+- Soudure : pâte à braser, pochoir et mini plaque chauffante (refusion). Le fer sert aux retouches.
+- Carte de 45 × 35 mm visée, composants sur une seule face.
 
 ## 6 bis. Contraintes de fabrication
 
