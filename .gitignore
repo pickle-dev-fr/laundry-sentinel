@@ -8,3 +8,6 @@ hardware/**/*.kicad_prl
 hardware/**/fp-info-cache
 hardware/**/~*.lck
 hardware/**/production/
+hardware/.mcp-backups/
+hardware/*_drc_violations.json
+hardware/**/*.lck
