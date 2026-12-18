@@ -12,7 +12,7 @@
 | U3              | 1   | Protection ESD USB                   | SOT-23-6           | ST **USBLC6-2SC6**                        | |
 | J1              | 1   | Connecteur USB-C 16 broches          | Montage en surface | HRO **TYPE-C-31-M-12**                    | **À vérifier en premier** : si TME ne l'a pas, je change l'empreinte pour un modèle qu'il a |
 | SW1             | 1   | Bouton poussoir 6 × 6 mm, CMS        | 6 × 6 × 4,3 mm     | C&K **PTS645SM43SMTR92 LFS**              | Tout bouton 6 × 6 CMS à 4 pattes convient |
-| D1              | 1   | LED jaune-vert, tension ≈ 2 V        | 0805               | Kingbright **KPT-2012CGCK**               | Toute LED 0805 rouge, orange ou jaune-vert convient |
+| D1              | 1   | LED jaune, tension ≈ 2 V             | 0805               | Hongkong Kento **KT-0805Y** (LCSC C2296)  | Toute LED 0805 rouge, orange ou jaune convient |
 | R1, R2          | 2   | Résistance 5,1 kΩ 1 %                | 0805               | Yageo RC0805FR-075K1L                     | |
 | R3, R4, R5, R6  | 4   | Résistance 10 kΩ 1 %                 | 0805               | Yageo RC0805FR-0710KL                     | |
 | R7, R8          | 2   | Résistance 4,7 kΩ 1 %                | 0805               | Yageo RC0805FR-074K7L                     | |

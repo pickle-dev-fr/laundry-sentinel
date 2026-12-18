@@ -246,6 +246,30 @@
 				)
 			)
 		)
+		(property "LCSC" "C165948"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9370fa27-39d2-41fe-930c-150d12836bf4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "TYPE-C-31-M-12"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4d797d0e-4e9c-4166-be05-a8474f2e5620")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/27fc6a0a-ed67-45e2-be14-fcb18ab4553b")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -649,6 +673,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C17414"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0fc4e315-4da1-438b-8f41-0012e6e5d128")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/8b5deba0-9fa0-4435-9df4-44c935b54c84")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -794,6 +830,18 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c4177513-9d42-4985-a1dc-2bd4c001db18")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -947,6 +995,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C17673"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d551ca38-8262-43da-b5a8-8f8a566ff67a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/20b1464a-02da-48b8-841d-ef2ec624cf1c")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -1092,6 +1152,18 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "23a82733-2418-40e4-81f3-749017514db5")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -1245,6 +1317,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C27834"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b4b58ad3-735f-4054-affa-f06f946805c4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/e499d6aa-de50-4c96-9f48-e164a7aa8c17")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -1349,7 +1433,7 @@
 				)
 			)
 		)
-		(property "Value" "LED jaune-vert (Vf~2V)"
+		(property "Value" "LED jaune"
 			(at 0 1.65 0)
 			(layer "F.Fab")
 			(uuid "05429366-c809-4d28-98ca-b07250a8e87f")
@@ -1390,6 +1474,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C2296"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "44d1aa4d-8ab6-424a-98de-7368d4447b45")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "KT-0805Y"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "398f97ae-0c12-4979-9a0a-8452c586b4f2")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -1592,6 +1700,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "363f5f48-7b8a-42ae-a7a8-0177710bc0c2")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/95892c84-561a-45aa-88b7-d1a0eec65389")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -1737,6 +1857,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C7519"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7f19621a-98f2-40a4-bec1-b623efa82493")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "USBLC6-2SC6"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "53b0e8d1-ed0f-454c-8843-c83cc7333bd4")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -2084,6 +2228,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C49678"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "745390d1-3847-4ef4-b0c9-b84f621d54b1")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/ad023bcc-213a-4667-981d-0ac8faaf9e83")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -2229,6 +2385,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C51118"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "17a84967-fd6f-4869-8fbf-a65ffe56b685")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "AP2112K-3.3TRG1"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2ae4f52e-cc9a-4826-b959-3441e9a4f983")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -2618,6 +2798,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C27834"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d36236f4-2747-4564-b0a1-90ba63bde963")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/7dc9acb4-be79-4cd4-912e-53f9fd7e882e")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -2969,6 +3161,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "92cc3445-71f8-4777-b424-0d2cb89eb78a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/6c82bc3a-9608-484f-acdc-3456dfcf0d10")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -3114,6 +3318,18 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fd7ffd8b-9e97-4357-8065-01876da22cca")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -3267,6 +3483,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C17414"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3a4e6811-2e40-42a1-b4f0-e3d00e595c5d")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/35c5a5fb-3b68-4383-85fb-b782e278abe5")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -3401,6 +3629,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "b45f4625-ade7-4b69-87cd-bc62df7adc91")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C221880"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "60d8ba5d-c06b-49ba-a36f-584b9aebd2b0")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "PTS645SM43SMTR92LFS"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fdbc36ac-9dbe-478f-bc6b-1ce59e1bf7d3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3687,6 +3939,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "53ae097c-0c2d-40fd-a273-6832280fb2d1")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C2934560"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ffc88cb5-f752-485d-843d-f25987a7139a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "ESP32-C3-WROOM-02-N4"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "62fe6e11-136c-48bd-971c-b1ea754dfb7d")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4420,6 +4696,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C17798"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0d889938-8e51-4e5c-aa88-393af1b509ab")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/7d4f77a4-d39f-4eb2-b6e8-3b6e4ce74cbf")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -4565,6 +4853,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C15134"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bec673e1-84d9-45c2-a98a-c222d2520ade")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "LIS3DHTR"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e216cea5-01f1-4b63-872c-c058e3322e27")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -4894,6 +5206,18 @@
 				)
 			)
 		)
+		(property "LCSC" "C28323"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1e52980e-fcaf-4541-b2e1-8c0d4993b2ff")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/a90ff7b8-cc8c-462d-974f-e2e902b75175")
 		(sheetname "laundry-sentinel")
 		(sheetfile "laundry-sentinel.kicad_sch")
@@ -5039,6 +5363,18 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C17673"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fa947e74-543a-4538-a2cc-377c30cfe423")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -5390,6 +5726,18 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "70aed054-9bd1-4743-b0df-65f8a42abb6f")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
