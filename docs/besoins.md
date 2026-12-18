@@ -80,6 +80,12 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 | CAO électronique | KiCad 10, assisté par le serveur MCP KiCAD-MCP-Server             | Open source, standard du libre                                                                             |
 | Boîtier        | Impression 3D, aimants néodyme                                       | Sur mesure, sans perçage                                                                                   |
 
+## 6 quater. Décision du 18/12/2026 : v1 en modules tout faits
+
+- La première commande d'une carte maison revient trop cher pour un seul exemplaire : port, droits de douane par catégorie, plaque chauffante.
+- **Le v1 utilise donc des modules tout faits** : une carte ESP32-C3 SuperMini et un module CJMCU-LIS3DH, reliés par des fils.
+- La carte KiCad (dossier `hardware/`) reste prête pour une future série ou une v2.
+
 ## 6 ter. Décisions du 17/12/2026
 
 - v1 alimentée en USB, toujours connectée. La batterie rechargeable viendra en v2 : les interruptions du LIS3DH sont déjà sur IO3 et IO1, qui peuvent réveiller l'ESP32-C3 de son sommeil.
