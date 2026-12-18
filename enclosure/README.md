@@ -3,7 +3,7 @@
 Boîtier en deux pièces, `fond` et `couvercle`, décrit dans [`boitier.scad`](boitier.scad) (OpenSCAD, toutes les cotes en paramètres).
 
 - La carte ESP32-C3 SuperMini repose sur deux barrettes, prise USB-C face à l'ouverture de la paroi. Un patin du couvercle appuie sur la prise : la carte ne bouge pas quand on branche le câble.
-- Le module accéléromètre GY-521 (MPU6050) est vissé sur deux plots (vis auto-taraudeuses M2 × 6). Deux aimants ronds de 8 × 2 mm sont emmanchés en force par-dessous, un sous chaque carte : ils affleurent et touchent directement le métal de la machine.
+- Le module accéléromètre GY-521 (MPU6050) s'enfile sur deux picots par ses trous de fixation. En fermant le couvercle, deux tubes viennent le plaquer sur ses plots : il est pris en sandwich, sans vis ni colle, et démontable. Deux aimants ronds de 8 × 2 mm sont emmanchés en force par-dessous, un sous chaque carte : ils affleurent et touchent directement le métal de la machine.
 - Le couvercle se clipse : quatre bossettes de sa lèvre entrent dans des rainures des grands côtés du fond. Une encoche, côté opposé à l'USB, permet de le soulever avec un tournevis. Deux trous : la LED d'état et le bouton BOOT (à presser avec un trombone).
 
 ## Cotes à mesurer à la réception des cartes
@@ -16,6 +16,7 @@ Les valeurs marquées « À MESURER » dans `boitier.scad` sont estimées :
 | `led_x`, `led_y`, `boot_x`, `boot_y` | Position de la LED bleue et du bouton BOOT            |
 | `acc_l`, `acc_w`                  | Longueur et largeur du module GY-521                    |
 | `acc_trou_d`, `acc_trou_bord`     | Diamètre de ses trous de fixation, distance aux bords   |
+| `acc_e`                           | Épaisseur de son circuit                                |
 
 ![Aperçu du boîtier assemblé](apercu.png)
 

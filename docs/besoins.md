@@ -43,7 +43,7 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 | ---- | ------------------------------------------------------------------------------------------------- |
 | N-01 | Aucune tension secteur : alimentation 5 V par l'USB-C de la carte SuperMini                       |
 | N-02 | Fixation sans outil ni perçage : aimant dans le boîtier, posé sur le dessus ou le côté de la machine |
-| N-03 | Le module accéléromètre est vissé au fond du boîtier, lui-même bien solidaire de la machine, sinon il amortit les vibrations |
+| N-03 | Le module accéléromètre est bloqué entre ses plots et le couvercle (picots dans ses trous, sans vis), lui-même bien solidaire de la machine, sinon il amortit les vibrations |
 | N-04 | Supporter l'humidité d'une buanderie (boîtier fermé, pas d'exigence d'étanchéité)                   |
 | N-05 | Mise à jour du firmware par le Wi-Fi (OTA)                                                         |
 | N-06 | Aucun secret dans le dépôt : identifiants Wi-Fi et topic ntfy dans `secrets.yaml`, ignoré par git  |
@@ -56,7 +56,7 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 ┌──────────────── Boîtier (sur la machine) ─────────────────┐
 │  USB-C 5 V ─► carte ESP32-C3 SuperMini (Wi-Fi, LED, BOOT) │
 │                          │ 5 fils (I²C, alimentation, INT1)│
-│               module GY-521 MPU6050 (vissé au fond)        │
+│               module GY-521 MPU6050 (bloqué au fond)       │
 └─────────────────────────────┬─────────────────────────────┘
                               │ Wi-Fi
                ┌──────────────┴──────────────┐

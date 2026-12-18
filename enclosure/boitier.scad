@@ -32,8 +32,10 @@ acc_l  = 21.2;            // longueur (côté des 8 broches), À MESURER
 acc_w  = 16.0;            // largeur, À MESURER
 acc_trou_d   = 3.0;       // diamètre des 2 trous de fixation, À MESURER
 acc_trou_bord = 2.5;      // distance centre du trou / bords, À MESURER
-plot_h = 4.0;             // hauteur des plots de vissage (laisse passer les soudures dessous)
-vis_d  = 1.8;             // avant-trou pour vis auto-taraudeuse M2
+acc_e  = 1.6;             // épaisseur du circuit, À MESURER
+plot_h = 4.0;             // hauteur des plots (les soudures sous le module ne touchent pas le fond)
+picot_d = acc_trou_d - 0.4;   // picots qui passent dans les trous du module
+serrage = 0.2;            // le couvercle écrase le module de 0,2 mm sur ses plots
 
 /* [Aimants] */
 aim_d  = 8.0;             // diamètre des aimants ronds
@@ -80,15 +82,14 @@ module fond() {
             for (y = [sm_y0 - jeu - 1, sm_y0 + sm_w + jeu])
                 for (x = [sm_x0, sm_x0 + sm_l - 1.5])
                     translate([x, y, fond_e]) cube([1.5, 1, sm_cale + 1.5]);
-            // plots de vissage de l'accéléromètre (les trous sont sur le bord opposé aux broches)
+            // plots de l'accéléromètre, surmontés d'un picot qui passe dans chaque trou
+            // du module (les trous sont sur le bord opposé aux broches)
             for (x = [acc_trou_bord, acc_l - acc_trou_bord])
-                translate([acc_x0 + x, acc_y0 + acc_w - acc_trou_bord, fond_e])
+                translate([acc_x0 + x, acc_y0 + acc_w - acc_trou_bord, fond_e]) {
                     cylinder(d=acc_trou_d + 3, h=plot_h);
+                    cylinder(d=picot_d, h=plot_h + acc_e + 1);
+                }
         }
-        // avant-trous M2 (s'arrêtent avant le fond)
-        for (x = [acc_trou_bord, acc_l - acc_trou_bord])
-            translate([acc_x0 + x, acc_y0 + acc_w - acc_trou_bord, fond_e + 0.5])
-                cylinder(d=vis_d, h=plot_h + 1);
         // rainures où se clipsent les bossettes du couvercle (grands côtés)
         for (x = [int_l/4, 3*int_l/4], y = [paroi, paroi + int_w])
             translate([paroi + x - (clip_l + 1)/2, y, ext_h - clip_z])
@@ -123,6 +124,14 @@ module couvercle() {
             for (x = [int_l/4, 3*int_l/4], y = [paroi + jeu/2, paroi + int_w - jeu/2])
                 translate([paroi + x - clip_l/2, y, couv_e + clip_z])
                     rotate([0, 90, 0]) cylinder(r=clip_r, h=clip_l);
+            // 2 tubes qui plaquent le module sur ses plots, autour des picots :
+            // le module est pris en sandwich, sans vis ni colle
+            for (x = [acc_trou_bord, acc_l - acc_trou_bord])
+                translate([acc_x0 + x, ext_w - (acc_y0 + acc_w - acc_trou_bord), couv_e])
+                    difference() {
+                        cylinder(d=acc_trou_d + 3, h=h_int - plot_h - acc_e + serrage);
+                        cylinder(d=picot_d + 0.8, h=h_int);
+                    }
             // patin qui appuie sur le dessus de la prise USB-C : la carte ne bouge pas
             // quand on branche le câble
             translate([sm_x0 + 1, ext_w - (sm_y0 + sm_w/2) - 3, couv_e])
