@@ -1,0 +1,30 @@
+# Boîtier imprimé en 3D
+
+Boîtier en deux pièces, `fond` et `couvercle`, décrit dans [`boitier.scad`](boitier.scad) (OpenSCAD, toutes les cotes en paramètres).
+
+- La carte ESP32-C3 SuperMini repose sur deux barrettes, prise USB-C face à l'ouverture de la paroi. Un patin du couvercle appuie sur la prise : la carte ne bouge pas quand on branche le câble.
+- Le module accéléromètre GY-521 (MPU6050) est vissé sur deux plots (vis auto-taraudeuses M2 × 6). Deux aimants sont collés dans le fond, un sous chaque carte.
+- Le couvercle s'emboîte dans le fond. Deux trous : la LED d'état et le bouton BOOT (à presser avec un trombone).
+
+## Cotes à mesurer à la réception des cartes
+
+Les valeurs marquées « À MESURER » dans `boitier.scad` sont estimées :
+
+| Paramètre                         | Quoi                                                    |
+| --------------------------------- | ------------------------------------------------------- |
+| `sm_e`, `usb_h`                   | Épaisseur de la SuperMini, hauteur de sa prise USB-C    |
+| `led_x`, `led_y`, `boot_x`, `boot_y` | Position de la LED bleue et du bouton BOOT            |
+| `acc_l`, `acc_w`                  | Longueur et largeur du module GY-521                    |
+| `acc_trou_d`, `acc_trou_bord`     | Diamètre de ses trous de fixation, distance aux bords   |
+| `aim_d`, `aim_e`                  | Aimants achetés : diamètre, épaisseur                   |
+
+## Export et impression
+
+```sh
+openscad -D 'piece="fond"' -o fond.stl boitier.scad
+openscad -D 'piece="couvercle"' -o couvercle.stl boitier.scad
+```
+
+- PLA ou PETG, couches de 0,2 mm, sans support.
+- Fond posé sur sa face extérieure ; couvercle posé sur sa face extérieure, lèvre vers le haut.
+- Si le couvercle est trop serré ou trop lâche, ajuster `jeu`.

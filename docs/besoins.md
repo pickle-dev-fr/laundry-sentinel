@@ -1,6 +1,6 @@
 # Cahier des besoins : laundry-sentinel
 
-> Version 0.4 du 18/12/2026 : v1 en modules tout faits.
+> Version 0.5 du 18/12/2026 : v1 en modules tout faits, accéléromètre MPU6050.
 
 ## 1. Contexte et objectif
 
@@ -15,7 +15,7 @@ Pourquoi le faire soi-même plutôt qu'une prise connectée avec mesure de conso
 ## 2. Principe retenu
 
 - **Détection par vibrations** avec un accéléromètre. Aucune connexion au 230 V.
-- **Deux modules tout faits** reliés par des fils : une carte ESP32-C3 SuperMini et un module accéléromètre CJMCU-LIS3DH.
+- **Deux modules tout faits** reliés par des fils : une carte ESP32-C3 SuperMini et un module accéléromètre GY-521 (MPU6050).
 - **Firmware ESPHome** : configuration en YAML, mise à jour par le Wi-Fi (OTA), intégration native à Home Assistant.
 - **Notification ntfy** envoyée directement par le boîtier. Elle marche même si Home Assistant est arrêté. Le canal pourra changer plus tard.
 
@@ -56,7 +56,7 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 ┌──────────────── Boîtier (sur la machine) ─────────────────┐
 │  USB-C 5 V ─► carte ESP32-C3 SuperMini (Wi-Fi, LED, BOOT) │
 │                          │ 5 fils (I²C, alimentation, INT1)│
-│                 module CJMCU-LIS3DH (vissé au fond)        │
+│               module GY-521 MPU6050 (vissé au fond)        │
 └─────────────────────────────┬─────────────────────────────┘
                               │ Wi-Fi
                ┌──────────────┴──────────────┐
@@ -72,36 +72,37 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 | Bloc          | Choix                                                         | Raison                                                                    |
 | ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | MCU           | Carte ESP32-C3 SuperMini (USB-C, LED et bouton BOOT intégrés) | Pas chère, petite, USB natif : flashée directement par l'USB-C            |
-| Accéléromètre | Module CJMCU-LIS3DH, en I2C à l'adresse 0x18                  | Pris en charge officiellement par ESPHome, avec interruption de mouvement |
+| Accéléromètre | Module GY-521 (MPU6050), en I2C à l'adresse 0x68              | Pris en charge par ESPHome, vendu en France (Amazon) sans frais de douane |
 | Firmware      | ESPHome, avec `http_request` pour ntfy                        | YAML lisible, OTA, intégration Home Assistant                             |
 | Boîtier       | Impression 3D (PLA ou PETG), aimant néodyme                   | Sur mesure, sans perçage                                                  |
 
 ### Câblage
 
-Sur le module LIS3DH, deux ponts : **CS relié à VCC** (mode I2C) et **SDO relié à GND** (adresse 0x18). Puis 5 fils vers la SuperMini :
+Aucun pont sur le module : AD0 a déjà une résistance vers la masse (adresse 0x68). Les broches XDA, XCL et AD0 restent libres. 5 fils vers la SuperMini :
 
-| LIS3DH | SuperMini | Rôle                                                      |
+| GY-521 | SuperMini | Rôle                                                      |
 | ------ | --------- | --------------------------------------------------------- |
 | VCC    | 3V3       | Alimentation                                              |
 | GND    | GND       | Masse                                                     |
 | SDA    | GPIO6     | Données I2C                                               |
 | SCL    | GPIO7     | Horloge I2C                                               |
-| INT1   | GPIO3     | Alerte de mouvement, pour une future version sur batterie |
+| INT    | GPIO3     | Alerte de mouvement, pour une future version sur batterie |
 
 GPIO8 (LED de la carte) et GPIO9 (bouton BOOT) gardent leur usage d'origine.
 
 ## 7. Décisions
 
 - **17/12/2026**
-  - Alimentation USB, toujours branchée. Une version sur batterie viendra plus tard (INT1 sur GPIO3 peut réveiller l'ESP32-C3).
+  - Alimentation USB, toujours branchée. Une version sur batterie viendra plus tard (la broche d'interruption de l'accéléromètre, sur GPIO3, pourra réveiller l'ESP32-C3).
   - Un seul bouton (BOOT) : maintenu au branchement pour le mode flash, appui long de 5 s pour redémarrer (géré par le firmware).
   - Une seule LED d'état : les états se distinguent par leur rythme de clignotement.
   - Fixation par aimant collé dans le boîtier.
 - **18/12/2026**
   - Pas de carte électronique sur mesure (PCB) pour l'instant : pour un seul exemplaire, port, droits de douane et outillage la rendent bien plus chère que des modules tout faits.
+  - Accéléromètre : MPU6050 (module GY-521) plutôt que LIS3DH, trouvé en France sans douane. Il consomme un peu plus, ce qui ne compte qu'en version sur batterie.
   - Le projet KiCad est retiré du dépôt. Il reste dans l'historique git (commit `058b857`) si une série le rend rentable un jour.
 
-Solution écartée : le **capteur de vibration à bille (SW-420)**. Il ne donne qu'un signal tout ou rien, trop grossier pour distinguer une pause d'une vraie fin de cycle.
+Solutions écartées : le **LIS3DH** (module CJMCU-LIS3DH), seulement trouvé depuis la Chine avec frais de douane, et le **capteur de vibration à bille (SW-420)**. Il ne donne qu'un signal tout ou rien, trop grossier pour distinguer une pause d'une vraie fin de cycle.
 
 ## 8. Algorithme de détection (première approche)
 
