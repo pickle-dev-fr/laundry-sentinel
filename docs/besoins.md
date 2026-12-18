@@ -102,7 +102,7 @@ GPIO8 (LED de la carte) et GPIO9 (bouton BOOT) gardent leur usage d'origine.
   - Accéléromètre : MPU6050 (module GY-521) plutôt que LIS3DH, trouvé en France sans douane. Il consomme un peu plus, ce qui ne compte qu'en version sur batterie.
   - Le projet KiCad est retiré du dépôt. Il reste dans l'historique git (commit `058b857`) si une série le rend rentable un jour.
 
-Solutions écartées : le **LIS3DH** (module CJMCU-LIS3DH), seulement trouvé depuis la Chine avec frais de douane, et le **capteur de vibration à bille (SW-420)**. Il ne donne qu'un signal tout ou rien, trop grossier pour distinguer une pause d'une vraie fin de cycle.
+Solutions écartées : le **LIS3DH** (module CJMCU-LIS3DH), seulement trouvé depuis la Chine avec frais de douane, et le **capteur de vibration à bille (SW-420)**. Le SW-420 ne donne qu'un signal tout ou rien, trop grossier pour distinguer une pause d'une vraie fin de cycle.
 
 ## 8. Algorithme de détection (première approche)
 
