@@ -26,6 +26,10 @@ Les valeurs marquées « À MESURER » dans `boitier.scad` sont estimées :
 - Ne pas les bloquer au fer à souder : un aimant néodyme perd de sa force au-delà d'environ 80 °C. S'ils prennent du jeu, une goutte de colle cyanoacrylate (« super glue »).
 - Si un aimant ne rentre pas du tout, passer `aim_jeu` à 0,1 et réimprimer le fond.
 
+## Fichiers STL
+
+Le dossier [`stl/`](stl) contient la **version d'essai v0** (fond 54,4 × 26,6 × 16 mm, couvercle 54,4 × 26,6 × 8,6 mm). Elle sert à tester le clip du couvercle et l'emmanchement des aimants ; les cotes des cartes sont encore estimées.
+
 ## Export et impression
 
 ```sh

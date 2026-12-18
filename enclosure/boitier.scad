@@ -7,7 +7,7 @@
 // Export : openscad -D 'piece="fond"' -o fond.stl boitier.scad
 //          openscad -D 'piece="couvercle"' -o couvercle.stl boitier.scad
 
-piece = "fond";            // "fond", "couvercle" ou "vue" (aperçu assemblé)
+piece = "vue";            // "fond", "couvercle" ou "vue" (aperçu assemblé)
 
 /* [Impression] */
 jeu    = 0.3;             // jeu autour des cartes et entre fond et couvercle
