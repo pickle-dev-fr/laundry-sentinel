@@ -1,0 +1,311 @@
+# laundry-sentinel : détecteur de fin de lessive
+# Carte ESP32-C3 SuperMini + accéléromètre GY-521 (MPU6050)
+# Licence : MIT
+#
+# Compiler et installer :  esphome run laundry-sentinel.yaml
+# Les identifiants (Wi-Fi, ntfy, clés) sont dans secrets.yaml, jamais publié.
+
+substitutions:
+  ntfy_serveur: !secret ntfy_serveur   # ex. https://ntfy.sh
+  ntfy_sujet: !secret ntfy_sujet       # nom du sujet ntfy, difficile à deviner
+  ntfy_priorite: "4"                   # 1 (min) à 5 (urgent)
+
+esphome:
+  name: laundry-sentinel
+  friendly_name: Laundry Sentinel
+  on_boot:
+    then:
+      - text_sensor.template.publish:
+          id: etat_txt
+          state: "arrêt"
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+# Journaux par l'USB. Le niveau INFO pour les capteurs évite 150 lignes par seconde.
+logger:
+  level: DEBUG
+  logs:
+    sensor: INFO
+    mpu6050: INFO
+
+api:
+  encryption:
+    key: !secret api_cle
+
+# Mises à jour par le Wi-Fi, chiffrées avec la même clé que l'API
+ota:
+  - platform: esphome
+    encryption: {}
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_mot_de_passe
+  # Les SuperMini ont souvent du mal à se connecter à pleine puissance :
+  # baisser l'émission est le correctif connu.
+  output_power: 8.5dB
+  # Si le Wi-Fi est introuvable, la carte crée son propre réseau pour le régler.
+  ap:
+    ssid: "Laundry-Sentinel"
+    password: !secret secours_mot_de_passe
+
+captive_portal:
+
+# Page web de la carte (http://laundry-sentinel.local) : valeurs et réglages
+# sans Home Assistant, pratique pour la calibration.
+web_server:
+  port: 80
+  ota: false   # pas de mise à jour par la page web, non chiffrée
+
+http_request:
+  timeout: 10s
+
+i2c:
+  sda: GPIO6
+  scl: GPIO7
+  frequency: 400kHz
+
+globals:
+  # Statistiques de la fenêtre de 2 s en cours
+  - id: nb_mesures
+    type: int
+    initial_value: "0"
+  - id: somme
+    type: double
+    initial_value: "0"
+  - id: somme_carres
+    type: double
+    initial_value: "0"
+  # Une case par fenêtre de 2 s : 1 si elle a vibré (sert au démarrage)
+  - id: fenetres
+    type: std::vector<uint8_t>
+  # 0 = arrêt, 1 = en marche, 2 = terminé
+  - id: etat
+    type: int
+    initial_value: "0"
+  - id: debut_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: derniere_vib_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: led_tic
+    type: int
+    initial_value: "0"
+
+sensor:
+  # Lecture de l'accéléromètre 50 fois par seconde. Les valeurs brutes restent
+  # dans la carte (internal) : seul le niveau de vibration est publié.
+  - platform: mpu6050
+    address: 0x68
+    update_interval: 20ms
+    accel_x:
+      id: acc_x
+      internal: true
+    accel_y:
+      id: acc_y
+      internal: true
+    accel_z:
+      id: acc_z
+      internal: true
+      # accel_z est publié en dernier : x et y sont déjà à jour
+      on_value:
+        then:
+          - lambda: |-
+              const float ax = id(acc_x).state, ay = id(acc_y).state;
+              const double norme = sqrt(ax * ax + ay * ay + x * x);
+              id(nb_mesures) += 1;
+              id(somme) += norme;
+              id(somme_carres) += norme * norme;
+
+  # Écart-type de la norme de l'accélération sur 2 s : la gravité, constante,
+  # disparaît, il ne reste que la vibration (F-08 : sert à la calibration).
+  - platform: template
+    id: vibration
+    name: "Niveau de vibration"
+    unit_of_measurement: "m/s²"
+    accuracy_decimals: 3
+    state_class: measurement
+    update_interval: never
+
+  - platform: template
+    id: duree_cycle
+    name: "Durée du dernier cycle"
+    unit_of_measurement: "min"
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: wifi_signal
+    name: "Signal Wi-Fi"
+    update_interval: 60s
+
+text_sensor:
+  - platform: template
+    id: etat_txt
+    name: "État"
+    icon: "mdi:washing-machine"
+
+number:
+  - platform: template
+    id: seuil
+    name: "Seuil de vibration"
+    unit_of_measurement: "m/s²"
+    min_value: 0.01
+    max_value: 2.0
+    step: 0.01
+    initial_value: 0.15
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: duree_debut
+    name: "Durée de vibration pour le démarrage"
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 15
+    step: 1
+    initial_value: 3
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: duree_fin
+    name: "Durée de calme pour la fin"
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+
+switch:
+  # F-07 : couper ntfy quand Home Assistant envoie lui-même les notifications
+  - platform: template
+    id: ntfy_actif
+    name: "Notification ntfy"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+button:
+  - platform: restart
+    id: redemarrer
+    name: "Redémarrer"
+
+binary_sensor:
+  # Bouton BOOT de la carte : maintenu 5 s, redémarre le détecteur
+  - platform: gpio
+    id: bouton_boot
+    internal: true
+    pin:
+      number: GPIO9
+      inverted: true
+      ignore_strapping_warning: true
+      mode:
+        input: true
+        pullup: true
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - button.press: redemarrer
+
+output:
+  # LED bleue de la carte, allumée quand la broche est à 0
+  - platform: gpio
+    id: led
+    pin:
+      number: GPIO8
+      inverted: true
+      ignore_strapping_warning: true
+
+script:
+  - id: notifier_fin
+    then:
+      - if:
+          condition:
+            switch.is_on: ntfy_actif
+          then:
+            - http_request.post:
+                url: "${ntfy_serveur}"
+                request_headers:
+                  Content-Type: application/json
+                json: !lambda |-
+                  const int minutes = (int) id(duree_cycle).state;
+                  char message[64];
+                  if (minutes >= 60)
+                    snprintf(message, sizeof(message), "Cycle de %d h %02d min. Le linge attend !", minutes / 60, minutes % 60);
+                  else
+                    snprintf(message, sizeof(message), "Cycle de %d min. Le linge attend !", minutes);
+                  root["topic"] = "${ntfy_sujet}";
+                  root["title"] = "Lessive terminée";
+                  root["message"] = message;
+                  root["priority"] = ${ntfy_priorite};
+
+interval:
+  # Toutes les 2 s : niveau de vibration, puis machine à états
+  - interval: 2s
+    then:
+      - lambda: |-
+          if (id(nb_mesures) < 10) return;  // capteur absent ou en panne
+          const double moyenne = id(somme) / id(nb_mesures);
+          const double variance = id(somme_carres) / id(nb_mesures) - moyenne * moyenne;
+          const float ecart = variance > 0 ? sqrt(variance) : 0;
+          id(nb_mesures) = 0;
+          id(somme) = 0;
+          id(somme_carres) = 0;
+          id(vibration).publish_state(ecart);
+
+          const bool vibre = ecart >= id(seuil).state;
+          const uint32_t maintenant = millis();
+          if (vibre) id(derniere_vib_ms) = maintenant;
+
+          // Historique des fenêtres sur la durée de démarrage (3 min = 90 fenêtres)
+          auto &f = id(fenetres);
+          const size_t taille = (size_t) (id(duree_debut).state * 30);
+          f.push_back(vibre ? 1 : 0);
+          while (f.size() > taille) f.erase(f.begin());
+
+          if (id(etat) != 1) {
+            // ARRÊT ou TERMINÉ → EN MARCHE : au moins 60 % de fenêtres qui vibrent
+            if (f.size() >= taille) {
+              int nb = 0;
+              for (auto v : f) nb += v;
+              if (nb >= 0.6f * taille) {
+                id(etat) = 1;
+                id(debut_ms) = maintenant - taille * 2000;
+                id(etat_txt).publish_state("en marche");
+                ESP_LOGI("cycle", "Début de cycle détecté");
+              }
+            }
+          } else if (maintenant - id(derniere_vib_ms) >= id(duree_fin).state * 60000) {
+            // EN MARCHE → TERMINÉ : plus aucune vibration pendant la durée de fin
+            id(etat) = 2;
+            id(duree_cycle).publish_state((id(derniere_vib_ms) - id(debut_ms)) / 60000.0f);
+            id(etat_txt).publish_state("terminé");
+            f.clear();
+            ESP_LOGI("cycle", "Fin de cycle détectée");
+            id(notifier_fin).execute();
+          }
+
+  # LED d'état, rythme sur 2 s :
+  #   clignote vite = pas de Wi-Fi ; 1 s allumée / 1 s éteinte = cycle en cours ;
+  #   un éclair toutes les 2 s = cycle terminé ; éteinte = arrêt
+  - interval: 100ms
+    then:
+      - lambda: |-
+          id(led_tic) = (id(led_tic) + 1) % 20;
+          const int t = id(led_tic);
+          bool allumee;
+          if (!wifi::global_wifi_component->is_connected()) allumee = (t % 4) < 2;
+          else if (id(etat) == 1) allumee = t < 10;
+          else if (id(etat) == 2) allumee = t < 1;
+          else allumee = false;
+          if (allumee) id(led).turn_on(); else id(led).turn_off();
