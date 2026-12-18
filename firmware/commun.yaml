@@ -1,0 +1,208 @@
+# laundry-sentinel : partie commune aux deux programmes
+#   laundry-sentinel.yaml : détection de cycle (usage normal)
+#   calibration.yaml      : envoie le niveau de vibration chaque seconde pour tracer la courbe
+# Licence : MIT
+#
+# Chaque programme doit définir un script « traiter_minute », appelé à chaque
+# nouvelle moyenne sur une minute.
+
+esphome:
+  name: laundry-sentinel
+  friendly_name: Laundry Sentinel
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+# Journaux par l'USB. Le niveau INFO pour les capteurs évite 150 lignes par seconde.
+logger:
+  level: DEBUG
+  logs:
+    sensor: INFO
+    mpu6050: INFO
+
+# Liaison avec Home Assistant : la carte publie, Home Assistant enregistre et notifie
+api:
+  encryption:
+    key: !secret api_cle
+
+# Mises à jour par le Wi-Fi, chiffrées avec la même clé que l'API
+ota:
+  - platform: esphome
+    encryption: {}
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_mot_de_passe
+  # Les SuperMini ont souvent du mal à se connecter à pleine puissance :
+  # baisser l'émission est le correctif connu.
+  output_power: 8.5dB
+  # Si le Wi-Fi est introuvable, la carte crée son propre réseau pour le régler.
+  ap:
+    ssid: "Laundry-Sentinel"
+    password: !secret secours_mot_de_passe
+
+captive_portal:
+
+# Page web de la carte (http://laundry-sentinel.local) : valeurs et réglages
+web_server:
+  port: 80
+  ota: false   # pas de mise à jour par la page web, non chiffrée
+
+i2c:
+  sda: GPIO6
+  scl: GPIO7
+  frequency: 400kHz
+
+globals:
+  # Mesures de la seconde en cours (50 mesures)
+  - id: nb_mesures
+    type: int
+    initial_value: "0"
+  - id: somme
+    type: double
+    initial_value: "0"
+  - id: somme_carres
+    type: double
+    initial_value: "0"
+  # Niveaux de la minute en cours (60 secondes)
+  - id: nb_secondes
+    type: int
+    initial_value: "0"
+  - id: somme_minute
+    type: double
+    initial_value: "0"
+  # 0 = arrêt, 1 = en marche, 2 = terminé, 3 = calibration (pour la LED)
+  - id: etat
+    type: int
+    initial_value: "0"
+  - id: led_tic
+    type: int
+    initial_value: "0"
+
+sensor:
+  # Lecture de l'accéléromètre 50 fois par seconde. Les valeurs brutes restent
+  # dans la carte (internal).
+  - platform: mpu6050
+    address: 0x68
+    update_interval: 20ms
+    accel_x:
+      id: acc_x
+      internal: true
+    accel_y:
+      id: acc_y
+      internal: true
+    accel_z:
+      id: acc_z
+      internal: true
+      # accel_z est publié en dernier : x et y sont déjà à jour
+      on_value:
+        then:
+          - lambda: |-
+              const float ax = id(acc_x).state, ay = id(acc_y).state;
+              const double norme = sqrt(ax * ax + ay * ay + x * x);
+              id(nb_mesures) += 1;
+              id(somme) += norme;
+              id(somme_carres) += norme * norme;
+
+  # Niveau de vibration sur 1 s : écart-type de la norme de l'accélération.
+  # La gravité, constante, disparaît : il ne reste que la vibration.
+  # Interne ici ; calibration.yaml le publie.
+  - platform: template
+    id: vibration_1s
+    internal: true
+    unit_of_measurement: "m/s²"
+    accuracy_decimals: 3
+    update_interval: never
+
+  # Moyenne des niveaux 1 s sur une minute : c'est elle qui sert à la détection
+  - platform: template
+    id: vibration_1min
+    name: "Vibration (moyenne 1 min)"
+    unit_of_measurement: "m/s²"
+    accuracy_decimals: 3
+    state_class: measurement
+    update_interval: never
+
+  - platform: uptime
+    name: "Temps depuis le démarrage"
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: wifi_signal
+    name: "Signal Wi-Fi"
+    update_interval: 60s
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    id: redemarrer
+    name: "Redémarrer"
+
+binary_sensor:
+  # Bouton BOOT de la carte : maintenu 5 s, redémarre le détecteur
+  - platform: gpio
+    id: bouton_boot
+    internal: true
+    pin:
+      number: GPIO9
+      inverted: true
+      ignore_strapping_warning: true
+      mode:
+        input: true
+        pullup: true
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - button.press: redemarrer
+
+output:
+  # LED bleue de la carte, allumée quand la broche est à 0
+  - platform: gpio
+    id: led
+    pin:
+      number: GPIO8
+      inverted: true
+      ignore_strapping_warning: true
+
+interval:
+  # Chaque seconde : niveau sur 1 s ; chaque minute : moyenne, puis traitement
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(nb_mesures) < 10) return;  // capteur absent ou en panne
+          const double moyenne = id(somme) / id(nb_mesures);
+          const double variance = id(somme_carres) / id(nb_mesures) - moyenne * moyenne;
+          const float niveau = variance > 0 ? sqrt(variance) : 0;
+          id(nb_mesures) = 0;
+          id(somme) = 0;
+          id(somme_carres) = 0;
+          id(vibration_1s).publish_state(niveau);
+
+          id(somme_minute) += niveau;
+          id(nb_secondes) += 1;
+          if (id(nb_secondes) >= 60) {
+            id(vibration_1min).publish_state(id(somme_minute) / id(nb_secondes));
+            id(somme_minute) = 0;
+            id(nb_secondes) = 0;
+            id(traiter_minute).execute();
+          }
+
+  # LED d'état, rythme sur 2 s :
+  #   clignote vite = pas de Wi-Fi ; 1 s allumée / 1 s éteinte = cycle en cours ;
+  #   un éclair toutes les 2 s = cycle terminé ; un éclair par seconde = calibration ;
+  #   éteinte = arrêt
+  - interval: 100ms
+    then:
+      - lambda: |-
+          id(led_tic) = (id(led_tic) + 1) % 20;
+          const int t = id(led_tic);
+          bool allumee;
+          if (!wifi::global_wifi_component->is_connected()) allumee = (t % 4) < 2;
+          else if (id(etat) == 1) allumee = t < 10;
+          else if (id(etat) == 2) allumee = t < 1;
+          else if (id(etat) == 3) allumee = (t % 10) < 1;
+          else allumee = false;
+          if (allumee) id(led).turn_on(); else id(led).turn_off();

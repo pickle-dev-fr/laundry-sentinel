@@ -2,9 +2,9 @@
 
 *Open-source washing machine end-of-cycle detector: ESP32 + accelerometer, ESPHome, ntfy and Home Assistant.*
 
-Détecteur de fin de cycle de machine à laver, open source. Un boîtier posé sur la machine détecte les vibrations. Quand le cycle est fini, il envoie une notification [ntfy](https://ntfy.sh) et remonte son état à [Home Assistant](https://www.home-assistant.io).
+Détecteur de fin de cycle de machine à laver, open source. Un boîtier posé sur la machine détecte les vibrations. Il publie l'état de la machine à [Home Assistant](https://www.home-assistant.io), qui envoie une notification ([ntfy](https://ntfy.sh) ou autre) à la fin du cycle.
 
-**État : commande des modules, boîtier en conception.** Voir le [cahier des besoins](docs/besoins.md).
+**État : modules commandés, boîtier v0 et firmware prêts à tester.** Voir le [cahier des besoins](docs/besoins.md).
 
 ## Contenu du dépôt
 
