@@ -7,7 +7,7 @@
 // Export : openscad -D 'piece="fond"' -o fond.stl boitier.scad
 //          openscad -D 'piece="couvercle"' -o couvercle.stl boitier.scad
 
-piece = "vue";            // "fond", "couvercle" ou "vue" (aperçu assemblé)
+piece = "fond";            // "fond", "couvercle" ou "vue" (aperçu assemblé)
 
 /* [Impression] */
 jeu    = 0.3;             // jeu autour des cartes et entre fond et couvercle
@@ -40,7 +40,12 @@ aim_d  = 8.0;             // diamètre des aimants ronds
 aim_e  = 2.0;             // épaisseur des aimants
 aim_jeu = 0.0;            // 0 = emmanchés en force (les petits trous sortent un peu
                           // plus étroits à l'impression) ; 0,1 à 0,2 si ça ne rentre pas
-aim_par_carte = 2;        // 1 ou 2 aimants sous chaque carte
+aim_par_carte = 1;        // 1 ou 2 aimants sous chaque carte
+
+/* [Fermeture du couvercle] */
+clip_r   = 0.6;           // saillie des bossettes de la lèvre (clipsage)
+clip_l   = 8;             // longueur des bossettes
+clip_z   = 1.5;           // hauteur de la bossette sous le bord du fond
 
 /* [Calculs] */
 ecart  = 6;               // passage des fils entre les deux cartes
@@ -84,6 +89,12 @@ module fond() {
         for (x = [acc_trou_bord, acc_l - acc_trou_bord])
             translate([acc_x0 + x, acc_y0 + acc_w - acc_trou_bord, fond_e + 0.5])
                 cylinder(d=vis_d, h=plot_h + 1);
+        // rainures où se clipsent les bossettes du couvercle (grands côtés)
+        for (x = [int_l/4, 3*int_l/4], y = [paroi, paroi + int_w])
+            translate([paroi + x - (clip_l + 1)/2, y, ext_h - clip_z])
+                rotate([0, 90, 0]) cylinder(r=clip_r + 0.1, h=clip_l + 1);
+        // encoche pour soulever le couvercle avec un tournevis (côté opposé à l'USB)
+        translate([ext_l - paroi - 1, ext_w/2 - 3, ext_h - 1]) cube([paroi + 2, 6, 2]);
         // passage de la prise USB-C (assez large pour le surmoulage du câble)
         translate([-1, sm_y0 + sm_w/2 - 6.25, usb_z - 3.5])
             cube([paroi + 2, 12.5, 7]);
@@ -108,6 +119,10 @@ module couvercle() {
                 cube([int_l - jeu, int_w - jeu, levre]);
                 translate([lev_e, lev_e, -1]) cube([int_l - jeu - 2*lev_e, int_w - jeu - 2*lev_e, levre + 2]);
             }
+            // bossettes de clipsage sur les grands côtés de la lèvre
+            for (x = [int_l/4, 3*int_l/4], y = [paroi + jeu/2, paroi + int_w - jeu/2])
+                translate([paroi + x - clip_l/2, y, couv_e + clip_z])
+                    rotate([0, 90, 0]) cylinder(r=clip_r, h=clip_l);
             // patin qui appuie sur le dessus de la prise USB-C : la carte ne bouge pas
             // quand on branche le câble
             translate([sm_x0 + 1, ext_w - (sm_y0 + sm_w/2) - 3, couv_e])

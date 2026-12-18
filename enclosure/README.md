@@ -3,8 +3,8 @@
 Boîtier en deux pièces, `fond` et `couvercle`, décrit dans [`boitier.scad`](boitier.scad) (OpenSCAD, toutes les cotes en paramètres).
 
 - La carte ESP32-C3 SuperMini repose sur deux barrettes, prise USB-C face à l'ouverture de la paroi. Un patin du couvercle appuie sur la prise : la carte ne bouge pas quand on branche le câble.
-- Le module accéléromètre GY-521 (MPU6050) est vissé sur deux plots (vis auto-taraudeuses M2 × 6). Quatre aimants ronds de 8 × 2 mm sont emmanchés en force par-dessous, deux sous chaque carte : ils affleurent et touchent directement le métal de la machine.
-- Le couvercle s'emboîte dans le fond. Deux trous : la LED d'état et le bouton BOOT (à presser avec un trombone).
+- Le module accéléromètre GY-521 (MPU6050) est vissé sur deux plots (vis auto-taraudeuses M2 × 6). Deux aimants ronds de 8 × 2 mm sont emmanchés en force par-dessous, un sous chaque carte : ils affleurent et touchent directement le métal de la machine.
+- Le couvercle se clipse : quatre bossettes de sa lèvre entrent dans des rainures des grands côtés du fond. Une encoche, côté opposé à l'USB, permet de le soulever avec un tournevis. Deux trous : la LED d'état et le bouton BOOT (à presser avec un trombone).
 
 ## Cotes à mesurer à la réception des cartes
 
@@ -34,4 +34,4 @@ openscad -D 'piece="couvercle"' -o couvercle.stl boitier.scad
 
 - PLA ou PETG, couches de 0,2 mm, sans support.
 - Fond posé sur sa face extérieure ; couvercle posé sur sa face extérieure, lèvre vers le haut.
-- Si le couvercle est trop serré ou trop lâche, ajuster `jeu`.
+- Si le couvercle se clipse trop dur ou ne tient pas, ajuster `clip_r` (saillie des bossettes, 0,6 mm par défaut).
