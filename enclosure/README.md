@@ -3,7 +3,7 @@
 Boîtier en deux pièces, `fond` et `couvercle`, décrit dans [`boitier.scad`](boitier.scad) (OpenSCAD, toutes les cotes en paramètres).
 
 - La carte ESP32-C3 SuperMini repose sur deux barrettes, prise USB-C face à l'ouverture de la paroi. Un patin du couvercle appuie sur la prise : la carte ne bouge pas quand on branche le câble.
-- Le module accéléromètre GY-521 (MPU6050) est vissé sur deux plots (vis auto-taraudeuses M2 × 6). Deux aimants sont collés dans le fond, un sous chaque carte.
+- Le module accéléromètre GY-521 (MPU6050) est vissé sur deux plots (vis auto-taraudeuses M2 × 6). Quatre aimants ronds de 8 × 2 mm sont emmanchés en force par-dessous, deux sous chaque carte : ils affleurent et touchent directement le métal de la machine.
 - Le couvercle s'emboîte dans le fond. Deux trous : la LED d'état et le bouton BOOT (à presser avec un trombone).
 
 ## Cotes à mesurer à la réception des cartes
@@ -16,7 +16,14 @@ Les valeurs marquées « À MESURER » dans `boitier.scad` sont estimées :
 | `led_x`, `led_y`, `boot_x`, `boot_y` | Position de la LED bleue et du bouton BOOT            |
 | `acc_l`, `acc_w`                  | Longueur et largeur du module GY-521                    |
 | `acc_trou_d`, `acc_trou_bord`     | Diamètre de ses trous de fixation, distance aux bords   |
-| `aim_d`, `aim_e`                  | Aimants achetés : diamètre, épaisseur                   |
+
+![Aperçu du boîtier assemblé](apercu.png)
+
+## Aimants
+
+- Logements de 8 mm pile (`aim_jeu = 0`) : les petits trous sortent un peu plus étroits à l'impression, l'aimant rentre en forçant.
+- Ne pas les bloquer au fer à souder : un aimant néodyme perd de sa force au-delà d'environ 80 °C. S'ils prennent du jeu, une goutte de colle cyanoacrylate (« super glue »).
+- Si un aimant ne rentre pas du tout, passer `aim_jeu` à 0,1 et réimprimer le fond.
 
 ## Export et impression
 

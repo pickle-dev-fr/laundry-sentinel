@@ -36,9 +36,11 @@ plot_h = 4.0;             // hauteur des plots de vissage (laisse passer les sou
 vis_d  = 1.8;             // avant-trou pour vis auto-taraudeuse M2
 
 /* [Aimants] */
-aim_d  = 10.0;            // diamètre des aimants ronds
-aim_e  = 3.0;             // épaisseur des aimants
-// un aimant sous chaque carte (deux aimants côte à côte ne tiennent pas sous le GY-521)
+aim_d  = 8.0;             // diamètre des aimants ronds
+aim_e  = 2.0;             // épaisseur des aimants
+aim_jeu = 0.0;            // 0 = emmanchés en force (les petits trous sortent un peu
+                          // plus étroits à l'impression) ; 0,1 à 0,2 si ça ne rentre pas
+aim_par_carte = 2;        // 1 ou 2 aimants sous chaque carte
 
 /* [Calculs] */
 ecart  = 6;               // passage des fils entre les deux cartes
@@ -85,9 +87,14 @@ module fond() {
         // passage de la prise USB-C (assez large pour le surmoulage du câble)
         translate([-1, sm_y0 + sm_w/2 - 6.25, usb_z - 3.5])
             cube([paroi + 2, 12.5, 7]);
-        // logements des aimants, ouverts par-dessous, centrés sous chaque carte
-        for (c = [[sm_x0 + sm_l/2, sm_y0 + sm_w/2], [acc_x0 + acc_l/2, acc_y0 + acc_w/2]])
-            translate([c[0], c[1], -0.01]) cylinder(d=aim_d + 0.2, h=aim_e + 0.2);
+        // logements des aimants, ouverts par-dessous, répartis sous chaque carte :
+        // l'aimant affleure, au contact direct du métal de la machine
+        // (2 aimants par carte : espacés de 3 mm, centrés sur la carte)
+        for (carte = [[sm_x0, sm_y0, sm_l, sm_w], [acc_x0, acc_y0, acc_l, acc_w]])
+            for (i = [0 : aim_par_carte - 1])
+                translate([carte[0] + carte[2]/2 + (i - (aim_par_carte - 1)/2)*(aim_d + 3),
+                           carte[1] + carte[3]/2, -0.01])
+                    cylinder(d=aim_d + aim_jeu, h=aim_e + 0.1);
     }
 }
 
