@@ -6,8 +6,9 @@
 //
 // Export : openscad -D 'piece="fond"' -o fond.stl boitier.scad
 //          openscad -D 'piece="couvercle"' -o couvercle.stl boitier.scad
+//          openscad -D 'piece="plateau"' -o boitier.stl boitier.scad   (les deux pièces)
 
-piece = "vue";            // "fond", "couvercle" ou "vue" (aperçu assemblé)
+piece = "vue";            // "fond", "couvercle", "plateau" (les deux côte à côte) ou "vue"
 
 /* [Impression] */
 jeu    = 0.3;             // jeu autour des cartes et entre fond et couvercle
@@ -145,6 +146,7 @@ module couvercle() {
 
 if (piece == "fond") fond();
 else if (piece == "couvercle") couvercle();
+else if (piece == "plateau") { fond(); translate([0, ext_w + 5, 0]) couvercle(); }
 else {
     fond();
     color("SteelBlue", 0.6) translate([0, ext_w, ext_h + couv_e + 0.5]) rotate([180, 0, 0]) couvercle();

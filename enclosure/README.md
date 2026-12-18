@@ -28,13 +28,14 @@ Les valeurs marquées « À MESURER » dans `boitier.scad` sont estimées :
 
 ## Fichiers STL
 
-Le dossier [`stl/`](stl) contient la **version d'essai v0** (fond 54,4 × 26,6 × 16 mm, couvercle 54,4 × 26,6 × 8,6 mm). Elle sert à tester le clip du couvercle et l'emmanchement des aimants ; les cotes des cartes sont encore estimées.
+Le dossier [`stl/`](stl) contient `boitier.stl`, les deux pièces côte à côte pour une seule impression, et chaque pièce séparément pour en réimprimer une seule. C'est la **version d'essai v0** (fond 54,4 × 26,6 × 16 mm, couvercle 54,4 × 26,6 × 8,6 mm). Elle sert à tester le clip du couvercle et l'emmanchement des aimants ; les cotes des cartes sont encore estimées.
 
 ## Export et impression
 
 ```sh
 openscad -D 'piece="fond"' -o fond.stl boitier.scad
 openscad -D 'piece="couvercle"' -o couvercle.stl boitier.scad
+openscad -D 'piece="plateau"' -o boitier.stl boitier.scad
 ```
 
 - PLA ou PETG, couches de 0,2 mm, sans support.
