@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760" font-family="DejaVu Sans, sans-serif">
+<rect width="900" height="760" fill="#ffffff"/>
+<text x="450" y="40" font-size="24" font-weight="bold" text-anchor="middle">Câblage laundry-sentinel</text>
+<text x="450" y="66" font-size="15" text-anchor="middle" fill="#444">Les deux cartes vues de dessus, composants visibles</text>
+<rect x="200" y="140" width="160" height="380" rx="10" fill="#1f2937"/>
+<rect x="250" y="112" width="60" height="40" rx="8" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
+<text x="280" y="137" font-size="13" text-anchor="middle" font-weight="bold">USB-C</text>
+<text x="280" y="505" font-size="13" text-anchor="middle" fill="#fff">ESP32-C3</text>
+<text x="280" y="545" font-size="16" text-anchor="middle" font-weight="bold">SuperMini</text>
+<circle cx="225" cy="200" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="200" r="3" fill="#111"/>
+<circle cx="335" cy="200" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="200" r="3" fill="#111"/>
+<text x="242" y="205" font-size="12" fill="#fff">5</text>
+<text x="318" y="205" font-size="12" fill="#fff" text-anchor="end">5V</text>
+<circle cx="225" cy="240" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="240" r="3" fill="#111"/>
+<circle cx="335" cy="240" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="240" r="3" fill="#111"/>
+<text x="242" y="245" font-size="12" fill="#fff">6</text>
+<text x="318" y="245" font-size="12" fill="#fff" text-anchor="end">GND</text>
+<circle cx="225" cy="280" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="280" r="3" fill="#111"/>
+<circle cx="335" cy="280" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="280" r="3" fill="#111"/>
+<text x="242" y="285" font-size="12" fill="#fff">7</text>
+<text x="318" y="285" font-size="12" fill="#fff" text-anchor="end">3V3</text>
+<circle cx="225" cy="320" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="320" r="3" fill="#111"/>
+<circle cx="335" cy="320" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="320" r="3" fill="#111"/>
+<text x="242" y="325" font-size="12" fill="#fff">8</text>
+<text x="318" y="325" font-size="12" fill="#fff" text-anchor="end">4</text>
+<circle cx="225" cy="360" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="360" r="3" fill="#111"/>
+<circle cx="335" cy="360" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="360" r="3" fill="#111"/>
+<text x="242" y="365" font-size="12" fill="#fff">9</text>
+<text x="318" y="365" font-size="12" fill="#fff" text-anchor="end">3</text>
+<circle cx="225" cy="400" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="400" r="3" fill="#111"/>
+<circle cx="335" cy="400" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="400" r="3" fill="#111"/>
+<text x="242" y="405" font-size="12" fill="#fff">10</text>
+<text x="318" y="405" font-size="12" fill="#fff" text-anchor="end">2</text>
+<circle cx="225" cy="440" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="440" r="3" fill="#111"/>
+<circle cx="335" cy="440" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="440" r="3" fill="#111"/>
+<text x="242" y="445" font-size="12" fill="#fff">20</text>
+<text x="318" y="445" font-size="12" fill="#fff" text-anchor="end">1</text>
+<circle cx="225" cy="480" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="225" cy="480" r="3" fill="#111"/>
+<circle cx="335" cy="480" r="8" fill="#d4a017" stroke="#000" stroke-width="1"/><circle cx="335" cy="480" r="3" fill="#111"/>
+<text x="242" y="485" font-size="12" fill="#fff">21</text>
+<text x="318" y="485" font-size="12" fill="#fff" text-anchor="end">0</text>
+<rect x="620" y="170" width="190" height="340" rx="6" fill="#1d4ed8"/>
+<circle cx="780" cy="205" r="13" fill="#fff" stroke="#93c5fd" stroke-width="3"/>
+<circle cx="780" cy="475" r="13" fill="#fff" stroke="#93c5fd" stroke-width="3"/>
+<text x="715" y="545" font-size="16" text-anchor="middle" font-weight="bold">GY-521 (MPU6050)</text>
+<text x="780" y="250" font-size="11" text-anchor="middle" fill="#dbeafe">trous de</text><text x="780" y="264" font-size="11" text-anchor="middle" fill="#dbeafe">fixation</text>
+<circle cx="645" cy="200" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="200" r="3" fill="#111"/>
+<text x="660" y="205" font-size="13" fill="#fff">VCC</text>
+<circle cx="645" cy="240" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="240" r="3" fill="#111"/>
+<text x="660" y="245" font-size="13" fill="#fff">GND</text>
+<circle cx="645" cy="280" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="280" r="3" fill="#111"/>
+<text x="660" y="285" font-size="13" fill="#fff">SCL</text>
+<circle cx="645" cy="320" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="320" r="3" fill="#111"/>
+<text x="660" y="325" font-size="13" fill="#fff">SDA</text>
+<circle cx="645" cy="360" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="360" r="3" fill="#111"/>
+<text x="660" y="365" font-size="13" fill="#93c5fd">XDA</text>
+<circle cx="645" cy="400" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="400" r="3" fill="#111"/>
+<text x="660" y="405" font-size="13" fill="#93c5fd">XCL</text>
+<circle cx="645" cy="440" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="440" r="3" fill="#111"/>
+<text x="660" y="445" font-size="13" fill="#93c5fd">AD0</text>
+<circle cx="645" cy="480" r="8" fill="#d4a017" stroke="#000"/><circle cx="645" cy="480" r="3" fill="#111"/>
+<text x="660" y="485" font-size="13" fill="#fff">INT</text>
+<text x="705" y="365" font-size="12" fill="#93c5fd">(rien)</text>
+<text x="705" y="405" font-size="12" fill="#93c5fd">(rien)</text>
+<text x="705" y="445" font-size="12" fill="#93c5fd">(rien)</text>
+<path d="M335,280 L500,280 L500,200 L645,200" fill="none" stroke="#dc2626" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M335,240 L491,240 A9,9 0 0 1 509,240 L645,240" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M225,280 L170,280 L170,590 L580,590 L580,280 L645,280" fill="none" stroke="#ca8a04" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M225,240 L145,240 L145,615 L600,615 L600,320 L645,320" fill="none" stroke="#16a34a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M335,360 L470,360 L470,480 L571,480 A9,9 0 0 1 589,480 L591,480 A9,9 0 0 1 609,480 L645,480" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10,7"/>
+<line x1="40" y1="650" x2="80" y2="650" stroke="#dc2626" stroke-width="5"/><text x="92" y="655" font-size="15">3V3  →  VCC</text>
+<line x1="40" y1="670" x2="80" y2="670" stroke="#111" stroke-width="5"/><text x="92" y="675" font-size="15">GND  →  GND</text>
+<line x1="40" y1="690" x2="80" y2="690" stroke="#ca8a04" stroke-width="5"/><text x="92" y="695" font-size="15">GPIO7  →  SCL</text>
+<line x1="470" y1="650" x2="510" y2="650" stroke="#16a34a" stroke-width="5"/><text x="522" y="655" font-size="15">GPIO6  →  SDA</text>
+<line x1="470" y1="670" x2="510" y2="670" stroke="#7c3aed" stroke-width="5" stroke-dasharray="8,5"/><text x="522" y="675" font-size="15">GPIO3  →  INT (option)</text>
+<text x="450" y="735" font-size="13" text-anchor="middle" fill="#b91c1c">VCC sur 3V3, jamais sur 5V. Vérifier les inscriptions imprimées sur la SuperMini avant de souder.</text>
+</svg>

@@ -78,6 +78,8 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 
 ### Câblage
 
+![Schéma de câblage](img/cablage.png)
+
 Aucun pont sur le module : AD0 a déjà une résistance vers la masse (adresse 0x68). Les broches XDA, XCL et AD0 restent libres. 5 fils vers la SuperMini :
 
 | GY-521 | SuperMini | Rôle                                                      |
