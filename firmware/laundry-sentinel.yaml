@@ -45,14 +45,28 @@ text_sensor:
 
 number:
   # Réglables depuis Home Assistant ou la page web, sans recompiler
+  # Deux seuils (hystérésis), d'après l'essai du 21/12 :
+  # 0,03 machine arrêtée, 0,09 au plus bas machine en marche
   - platform: template
-    id: seuil
-    name: "Seuil de vibration"
+    id: seuil_marche
+    name: "Seuil de démarrage"
     unit_of_measurement: "m/s²"
     min_value: 0.001
     max_value: 2.0
     step: 0.001
-    initial_value: 0.07   # essai du 21/12 : 0,03 à l'arrêt, 0,11 au plus bas en marche
+    initial_value: 0.07
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: seuil_arret
+    name: "Seuil d'arrêt"
+    unit_of_measurement: "m/s²"
+    min_value: 0.001
+    max_value: 2.0
+    step: 0.001
+    initial_value: 0.04
     restore_value: true
     optimistic: true
     mode: box
@@ -87,11 +101,13 @@ script:
   - id: traiter_minute
     then:
       - lambda: |-
-          const bool vibre = id(vibration_1min).state >= id(seuil).state;
+          const float niveau = id(vibration_1min).state;
           const uint32_t maintenant = millis();
 
           if (id(etat) != 1) {
-            // ARRÊT ou TERMINÉ → EN MARCHE : assez de minutes vibrantes d'affilée
+            // ARRÊT ou TERMINÉ → EN MARCHE : assez de minutes d'affilée
+            // au-dessus du seuil de démarrage
+            const bool vibre = niveau >= id(seuil_marche).state;
             id(minutes_vibrantes) = vibre ? id(minutes_vibrantes) + 1 : 0;
             if (id(minutes_vibrantes) >= (int) id(duree_debut).state) {
               id(etat) = 1;
@@ -101,8 +117,9 @@ script:
               ESP_LOGI("cycle", "Début de cycle détecté");
             }
           } else {
-            // EN MARCHE → TERMINÉ : assez de minutes calmes d'affilée
-            id(minutes_calmes) = vibre ? 0 : id(minutes_calmes) + 1;
+            // EN MARCHE → TERMINÉ : assez de minutes d'affilée sous le seuil d'arrêt
+            const bool calme = niveau < id(seuil_arret).state;
+            id(minutes_calmes) = calme ? id(minutes_calmes) + 1 : 0;
             const uint32_t fin_ms = maintenant - id(minutes_calmes) * 60000;
             id(duree_cycle).publish_state((fin_ms - id(debut_ms)) / 60000.0f);
             if (id(minutes_calmes) >= (int) id(duree_fin).state) {

@@ -113,12 +113,12 @@ Solutions écartées : le **LIS3DH** (module CJMCU-LIS3DH), seulement trouvé de
 
 1. Lire l'accéléromètre à 50 Hz.
 2. Chaque seconde, calculer l'écart-type de la norme du vecteur d'accélération sur les 50 mesures : c'est le niveau sur 1 s. La gravité, constante, disparaît : il ne reste que la vibration.
-3. Chaque minute, faire la moyenne des 60 niveaux sur 1 s et la comparer au seuil `S_vib`.
+3. Chaque minute, faire la moyenne des 60 niveaux sur 1 s et la comparer à deux seuils : `S_marche` pour démarrer, `S_arrêt` (plus bas) pour finir. L'écart entre les deux (hystérésis) évite les va-et-vient autour d'un seuil unique.
 4. Machine à états :
-   - `ARRÊT` ou `TERMINÉ` → `EN_MARCHE` : `T_début` minutes d'affilée au-dessus du seuil (10 par défaut).
-   - `EN_MARCHE` → `TERMINÉ` : `T_fin` minutes d'affilée sous le seuil (1 par défaut).
+   - `ARRÊT` ou `TERMINÉ` → `EN_MARCHE` : `T_début` minutes d'affilée au-dessus de `S_marche` (10 min, 0,07 m/s² par défaut).
+   - `EN_MARCHE` → `TERMINÉ` : `T_fin` minutes d'affilée sous `S_arrêt` (1 min, 0,04 m/s² par défaut).
    - `TERMINÉ` reste affiché jusqu'au cycle suivant ; Home Assistant notifie au passage à `terminé`.
-5. Calibration : relever la courbe d'un cycle complet avec `calibration.yaml`, puis placer `S_vib` entre le plus haut niveau à l'arrêt et le plus bas niveau en marche (moyennes sur 1 min). Si le cycle a des pauses plus longues que `T_fin`, allonger `T_fin`.
+5. Calibration : relever la courbe d'un cycle complet avec `calibration.yaml`, puis placer les deux seuils entre le plus haut niveau à l'arrêt et le plus bas niveau en marche (moyennes sur 1 min). Premier essai : 0,03 à l'arrêt, 0,09 au plus bas en marche. Si le cycle a des pauses plus longues que `T_fin`, allonger `T_fin`.
 
 ## 9. Feuille de route
 

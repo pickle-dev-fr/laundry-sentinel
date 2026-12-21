@@ -43,10 +43,11 @@ ESPHome lit ces fichiers sur le PC, en tire un programme C++, le compile et l'in
 
 ## Détection (laundry-sentinel.yaml)
 
-Chaque minute, la moyenne sur 1 min est comparée au seuil :
+Chaque minute, la moyenne sur 1 min est comparée à deux seuils (hystérésis) :
 
-- **Arrêt → en marche** : au moins 10 minutes d'affilée au-dessus du seuil.
-- **En marche → terminé** : 1 minute sous le seuil.
+- **Arrêt → en marche** : au moins 10 minutes d'affilée au-dessus du **seuil de démarrage** (0,07 m/s²).
+- **En marche → terminé** : 1 minute sous le **seuil d'arrêt** (0,04 m/s²).
+- Premier essai (21/12/2026) : 0,03 m/s² machine arrêtée, 0,09 au plus bas machine en marche.
 - **Terminé** reste affiché jusqu'au cycle suivant.
 
 | Entité Home Assistant                    | Rôle                                                       |
@@ -54,7 +55,7 @@ Chaque minute, la moyenne sur 1 min est comparée au seuil :
 | État                                     | `arrêt`, `en marche` ou `terminé`                           |
 | Vibration (moyenne 1 min)                | Niveau mesuré, mis à jour chaque minute                     |
 | Durée du cycle                           | En minutes, mise à jour chaque minute pendant le cycle      |
-| Seuil de vibration                       | À régler avec la courbe de calibration                      |
+| Seuil de démarrage, Seuil d'arrêt        | 0,07 et 0,04 m/s² par défaut, à affiner avec la courbe      |
 | Minutes de vibration pour le démarrage   | 10 par défaut                                              |
 | Minutes de calme pour la fin             | 1 par défaut                                               |
 | Temps depuis le démarrage, Signal Wi-Fi  | Diagnostic                                                 |
