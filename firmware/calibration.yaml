@@ -1,7 +1,7 @@
 # laundry-sentinel : programme de calibration
 # Publie le niveau de vibration chaque seconde (et la moyenne sur une minute)
 # pour tracer la courbe d'un cycle complet dans Home Assistant.
-# Aucune détection. Une fois le seuil choisi, réinstaller laundry-sentinel.yaml.
+# Aucune détection. Une fois les réglages choisis, réinstaller laundry-sentinel.yaml.
 # Licence : MIT
 #
 # Compiler et installer :  esphome run calibration.yaml

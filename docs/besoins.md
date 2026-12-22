@@ -26,8 +26,8 @@ Priorités : **M** = indispensable (Must), **S** = important (Should), **C** = b
 
 | ID   | Exigence                                                                                                            | Prio |
 | ---- | ------------------------------------------------------------------------------------------------------------------- | ---- |
-| F-01 | Détecter le début d'un cycle : moyenne sur 1 min au-dessus du seuil pendant des minutes consécutives (10 par défaut)  | M    |
-| F-02 | Détecter la fin d'un cycle : moyenne sur 1 min sous le seuil pendant une durée réglable (1 min par défaut)            | M    |
+| F-01 | Détecter le début d'un cycle : assez de minutes actives sur les 10 dernières (6 par défaut)  | M    |
+| F-02 | Détecter la fin d'un cycle : minutes calmes d'affilée, durée réglable (5 par défaut)            | M    |
 | F-03 | Ne pas conclure à une fin pendant les pauses normales du cycle : durée de fin réglée d'après la courbe de calibration | M    |
 | F-04 | Notification à la fin du cycle, envoyée par Home Assistant (ntfy ou autre), jamais par la carte                       | M    |
 | F-05 | Publier à Home Assistant l'état (`arrêt`, `en marche`, `terminé`), le niveau de vibration, la durée du cycle et le temps depuis le démarrage | M    |
@@ -113,12 +113,13 @@ Solutions écartées : le **LIS3DH** (module CJMCU-LIS3DH), seulement trouvé de
 
 1. Lire l'accéléromètre à 50 Hz.
 2. Chaque seconde, calculer l'écart-type de la norme du vecteur d'accélération sur les 50 mesures : c'est le niveau sur 1 s. La gravité, constante, disparaît : il ne reste que la vibration.
-3. Chaque minute, faire la moyenne des 60 niveaux sur 1 s et la comparer à deux seuils : `S_marche` pour démarrer, `S_arrêt` (plus bas) pour finir. L'écart entre les deux (hystérésis) évite les va-et-vient autour d'un seuil unique.
+3. Une seconde « bouge » si son niveau atteint 0,06 m/s². Une minute est **active** si au moins 3 secondes bougent.
 4. Machine à états :
-   - `ARRÊT` ou `TERMINÉ` → `EN_MARCHE` : `T_début` minutes d'affilée au-dessus de `S_marche` (10 min, 0,07 m/s² par défaut).
-   - `EN_MARCHE` → `TERMINÉ` : `T_fin` minutes d'affilée sous `S_arrêt` (1 min, 0,04 m/s² par défaut).
+   - `ARRÊT` ou `TERMINÉ` → `EN_MARCHE` : 6 minutes actives sur les 10 dernières. Un choc isolé ne suffit pas.
+   - `EN_MARCHE` → `TERMINÉ` : 5 minutes calmes d'affilée.
    - `TERMINÉ` reste affiché jusqu'au cycle suivant ; Home Assistant notifie au passage à `terminé`.
-5. Calibration : relever la courbe d'un cycle complet avec `calibration.yaml`, puis placer les deux seuils entre le plus haut niveau à l'arrêt et le plus bas niveau en marche (moyennes sur 1 min). Premier essai : 0,03 à l'arrêt, 0,09 au plus bas en marche. Si le cycle a des pauses plus longues que `T_fin`, allonger `T_fin`.
+5. La moyenne sur 1 min, utilisée au départ, a été abandonnée : pendant un lavage lent, elle descend à 0,043 m/s² contre 0,041 au repos.
+6. Réglages choisis sur le cycle du 22/12/2026 (1 h 07), à confirmer avec d'autres programmes.
 
 ## 9. Feuille de route
 

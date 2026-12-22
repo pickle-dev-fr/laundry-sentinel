@@ -24,10 +24,13 @@ esphome:
 globals:
   - id: !extend etat
     restore_value: true
-  - id: minutes_vibrantes   # minutes consécutives au-dessus du seuil
+  - id: secondes_actives    # secondes qui bougent, dans la minute en cours
     type: int
     initial_value: "0"
-  - id: minutes_calmes      # minutes consécutives sous le seuil, pendant un cycle
+  - id: dernieres_minutes   # 10 dernières minutes, un bit chacune : 1 = active
+    type: uint16_t
+    initial_value: "0"
+  - id: minutes_calmes      # minutes calmes d'affilée, pendant un cycle
     type: int
     initial_value: "0"
   - id: minutes_cycle       # minutes écoulées depuis le début du cycle
@@ -36,6 +39,23 @@ globals:
     initial_value: "0"
 
 sensor:
+  # Publié pour tracer la courbe (mesures/courbes.py) ; désactivé par défaut dans
+  # Home Assistant pour ne pas remplir sa base avec une valeur par seconde
+  - id: !extend vibration_1s
+    name: "Vibration (1 s)"
+    internal: false
+    disabled_by_default: true
+    on_value:
+      then:
+        - lambda: |-
+            if (x >= id(seuil_seconde).state) id(secondes_actives) += 1;
+  - platform: template
+    id: secondes_minute
+    name: "Secondes qui bougent"
+    unit_of_measurement: "s"
+    accuracy_decimals: 0
+    state_class: measurement
+    update_interval: never
   - platform: template
     id: duree_cycle
     name: "Durée du cycle"
@@ -50,86 +70,90 @@ text_sensor:
     icon: "mdi:washing-machine"
 
 number:
-  # Réglables depuis Home Assistant ou la page web, sans recompiler
-  # Deux seuils (hystérésis), d'après l'essai du 21/12 :
-  # 0,03 machine arrêtée, 0,09 au plus bas machine en marche
+  # Réglables depuis Home Assistant ou la page web, sans recompiler.
+  # Valeurs choisies d'après le cycle du 22/12/2026 : au repos, aucune seconde ne
+  # dépasse 0,053 m/s² ; en marche, au moins 3 secondes par minute dépassent 0,06.
   - platform: template
-    id: seuil_marche
-    name: "Seuil de démarrage"
+    id: seuil_seconde
+    name: "Seuil d'une seconde qui bouge"
     unit_of_measurement: "m/s²"
     min_value: 0.001
     max_value: 2.0
     step: 0.001
-    initial_value: 0.07
+    initial_value: 0.06
     restore_value: true
     optimistic: true
     mode: box
     entity_category: config
   - platform: template
-    id: seuil_arret
-    name: "Seuil d'arrêt"
-    unit_of_measurement: "m/s²"
-    min_value: 0.001
-    max_value: 2.0
-    step: 0.001
-    initial_value: 0.04
+    id: secondes_min
+    name: "Secondes pour une minute active"
+    unit_of_measurement: "s"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 3
     restore_value: true
     optimistic: true
     mode: box
     entity_category: config
   - platform: template
-    id: duree_debut
-    name: "Minutes de vibration pour le démarrage"
+    id: minutes_depart
+    name: "Minutes actives sur 10 pour le départ"
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 10
+    step: 1
+    initial_value: 6
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: minutes_fin
+    name: "Minutes calmes pour la fin"
     unit_of_measurement: "min"
     min_value: 1
     max_value: 30
     step: 1
-    initial_value: 10
-    restore_value: true
-    optimistic: true
-    mode: box
-    entity_category: config
-  - platform: template
-    id: duree_fin
-    name: "Minutes de calme pour la fin"
-    unit_of_measurement: "min"
-    min_value: 1
-    max_value: 30
-    step: 1
-    initial_value: 1
+    initial_value: 5
     restore_value: true
     optimistic: true
     mode: box
     entity_category: config
 
 script:
-  # Appelé chaque minute par commun.yaml, avec la nouvelle moyenne sur une minute
+  # Appelé chaque minute par commun.yaml
   - id: traiter_minute
     then:
       - lambda: |-
-          const float niveau = id(vibration_1min).state;
+          const int secondes = id(secondes_actives);
+          id(secondes_actives) = 0;
+          id(secondes_minute).publish_state(secondes);
+          const bool active = secondes >= (int) id(secondes_min).state;
 
           if (id(etat) != 1) {
-            // ARRÊT ou TERMINÉ → EN MARCHE : assez de minutes d'affilée
-            // au-dessus du seuil de démarrage
-            const bool vibre = niveau >= id(seuil_marche).state;
-            id(minutes_vibrantes) = vibre ? id(minutes_vibrantes) + 1 : 0;
-            if (id(minutes_vibrantes) >= (int) id(duree_debut).state) {
+            // ARRÊT ou TERMINÉ → EN MARCHE : assez de minutes actives sur les 10
+            // dernières. Un choc isolé n'en donne qu'une ou deux.
+            const uint16_t minutes = ((id(dernieres_minutes) << 1) | (active ? 1 : 0)) & 0x3FF;
+            id(dernieres_minutes) = minutes;
+            if (__builtin_popcount(minutes) >= (int) id(minutes_depart).state) {
               id(etat) = 1;
               id(minutes_calmes) = 0;
-              id(minutes_cycle) = id(minutes_vibrantes);
+              // Le cycle a commencé à la plus ancienne minute active
+              id(minutes_cycle) = 32 - __builtin_clz(minutes);
+              id(duree_cycle).publish_state(id(minutes_cycle));
               id(etat_txt).publish_state("en marche");
               ESP_LOGI("cycle", "Début de cycle détecté");
             }
           } else {
-            // EN MARCHE → TERMINÉ : assez de minutes d'affilée sous le seuil d'arrêt
-            const bool calme = niveau < id(seuil_arret).state;
-            id(minutes_calmes) = calme ? id(minutes_calmes) + 1 : 0;
+            // EN MARCHE → TERMINÉ : assez de minutes calmes d'affilée
+            id(minutes_calmes) = active ? 0 : id(minutes_calmes) + 1;
             id(minutes_cycle) += 1;
             id(duree_cycle).publish_state(id(minutes_cycle) - id(minutes_calmes));
-            if (id(minutes_calmes) >= (int) id(duree_fin).state) {
+            if (id(minutes_calmes) >= (int) id(minutes_fin).state) {
               id(etat) = 2;
-              id(minutes_vibrantes) = 0;
+              id(dernieres_minutes) = 0;
               id(etat_txt).publish_state("terminé");
               ESP_LOGI("cycle", "Fin de cycle détectée");
             }
