@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>laundry-sentinel : courbes</title>
+<style>
+:root{color-scheme:light;--fond:#fff;--texte:#191919;--texte2:#666;--grille:#e6e6e6;--s1:#257de0;--s2:#f47230;--marche:#cce3fd}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fond:#191919;--texte:#efefef;--texte2:#9c9c9c;--grille:#333;--s1:#338ced;--s2:#e76624;--marche:#0e3d7e}}
+body{background:var(--fond);color:var(--texte);font:15px system-ui,sans-serif;margin:20px auto;max-width:1300px;padding:0 20px}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:15px;margin:18px 0 4px}
+.barre{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0}
+label{color:var(--texte2)}input[type=number]{width:70px}input,select,button{font:inherit}
+#resultat{font-size:17px;margin:12px 0;line-height:1.5}
+.zone{position:relative}canvas{display:block;width:100%;cursor:crosshair}
+#bulle{position:fixed;pointer-events:none;display:none;background:var(--fond);border:1px solid var(--texte2);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.5;z-index:2}
+.cle{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.aide{color:var(--texte2);font-size:13px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:2px 14px 2px 0;text-align:right}
+</style></head><body>
+<h1>Vibrations de la machine</h1>
+<div class="barre">
+ <label>Enregistrement <select id="fichier"></select></label>
+ <span id="periodes"><button data-h="0.5">30 min</button> <button data-h="1">1 h</button> <button data-h="2">2 h</button> <button data-h="0">Tout</button></span>
+ <label>Haut de l'échelle <select id="echelle"><option>0.1<option selected>0.2<option>0.5<option>1<option>2</select> m/s²</label>
+ <label><input type="checkbox" id="direct" checked> Suivre en direct</label>
+</div>
+<div class="barre">
+ <label>Une seconde « bouge » au-dessus de <input type="number" id="seuil" step="0.005" min="0" value="0.06"> m/s²</label>
+ <label>Une minute est active à partir de <input type="number" id="nsec" min="1" max="60" value="2"> s qui bougent</label>
+ <label>Départ : <input type="number" id="nmin" min="1" max="10" value="6"> minutes actives sur 10</label>
+ <label>Fin : <input type="number" id="ncalme" min="1" max="30" value="5"> minutes calmes d'affilée</label>
+</div>
+<div id="resultat"></div>
+<h2>Vibration, m/s²</h2>
+<div class="aide"><span class="cle" style="background:var(--s1)"></span>chaque seconde &nbsp; <span class="cle" style="background:var(--s2)"></span>moyenne sur 1 min &nbsp; - - - seuil d'une seconde qui bouge</div>
+<div class="zone"><canvas id="c1" height="340"></canvas></div>
+<h2>Secondes qui bougent, par minute</h2>
+<div class="aide">Fond coloré : la règle dit « en marche ». - - - minimum pour une minute active</div>
+<div class="zone"><canvas id="c2" height="190"></canvas></div>
+<p class="aide">Glisser sur une courbe pour zoomer, double-clic pour revenir. Les réglages ne changent que cette page, jamais la carte.</p>
+<details><summary>Tableau par minute</summary><table id="tableau"></table></details>
+<div id="bulle"></div>
+<script>
+const $=i=>document.getElementById(i),G=46,D=10,H=8,B=22;
+let sec=[],mins=[],cycles=[],vue=null,duree=2,survol=null,glisse=null;
+const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const hms=t=>new Date(t).toLocaleTimeString('fr-FR');
+const f=(v,n=3)=>v.toFixed(n).replace('.',',');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+async function charger(){
+  const nom=$('fichier').value;if(!nom)return;
+  const texte=await(await fetch('/donnees/'+encodeURIComponent(nom))).text();
+  if(nom!==$('fichier').value)return;
+  sec=[];
+  for(const l of texte.split('\n')){const p=l.split(',');if(p[1]==='1s'){const v=parseFloat(p[2]);if(isFinite(v))sec.push([Date.parse(p[0]),v]);}}
+  calculer();
+}
+function calculer(){
+  const S=+$('seuil').value,N=+$('nsec').value,M=+$('nmin').value,C=+$('ncalme').value,m=new Map();
+  for(const[t,v]of sec){const k=Math.floor(t/60000);let o=m.get(k);if(!o)m.set(k,o={t:k*60000,n:0,s:0,max:0,b:0});o.n++;o.s+=v;o.max=Math.max(o.max,v);if(v>=S)o.b++;}
+  mins=[...m.values()].filter(o=>o.n>=30);
+  cycles=[];let c=null,calme=0,rec=[];
+  for(const o of mins){
+    o.moy=o.s/o.n;o.active=o.b>=N;
+    if(!c){
+      rec=rec.filter(x=>x.t>o.t-600000);rec.push(o);
+      const a=rec.filter(x=>x.active);
+      if(a.length>=M){c={debut:a[0].t,vu:o.t+60000};calme=0;}
+    }else{
+      calme=o.active?0:calme+1;
+      if(calme>=C){c.fin=o.t+60000-calme*60000;c.vuFin=o.t+60000;cycles.push(c);c=null;rec=[];}
+    }
+  }
+  if(c)cycles.push(c);
+  $('resultat').innerHTML=cycles.length?cycles.map(c=>`<b>Cycle ${hm(c.debut)} → ${c.fin?hm(c.fin):'en cours'}</b>${c.fin?` (${Math.round((c.fin-c.debut)/60000)} min)`:''} : départ reconnu à ${hm(c.vu)}${c.fin?`, fin annoncée à ${hm(c.vuFin)}`:''}`).join('<br>'):'<b>Aucun cycle détecté avec ces réglages</b>';
+  $('tableau').innerHTML='<tr><th>Minute<th>Moyenne<th>Maximum<th>Secondes qui bougent</tr>'+mins.map(o=>`<tr><td>${hm(o.t)}<td>${f(o.moy)}<td>${f(o.max)}<td>${o.b}</tr>`).join('');
+  dessiner();
+}
+function bornes(){
+  if(vue)return vue;if(!sec.length)return[0,1];
+  const b=sec.at(-1)[0]+30000;return[duree?Math.max(sec[0][0],b-duree*3600000):sec[0][0],b];
+}
+function cadre(id,max,pas,fmt){
+  const c=$(id),h=+c.dataset.h||(c.dataset.h=c.height),w=c.clientWidth,r=devicePixelRatio||1;
+  c.width=w*r;c.height=h*r;c.style.height=h+'px';
+  const x=c.getContext('2d');x.scale(r,r);x.font='12px system-ui';
+  const[a,b]=bornes(),X=t=>G+(t-a)/(b-a)*(w-G-D),Y=v=>h-B-Math.min(v,max)/max*(h-B-H);
+  return{x,w,h,a,b,X,Y,axes(){
+    x.lineWidth=1;x.strokeStyle=css('--grille');x.fillStyle=css('--texte2');x.textAlign='right';x.textBaseline='middle';
+    for(let i=0;i<=max/pas+1e-6;i++){const y=Math.round(Y(i*pas))+.5;x.beginPath();x.moveTo(G,y);x.lineTo(w-D,y);x.stroke();x.fillText(fmt(i*pas),G-6,y);}
+    const p=[1,2,5,10,15,30,60,120].find(p=>(b-a)/60000/p<=w/90)||240;x.textAlign='center';
+    for(let t=Math.ceil(a/(p*60000))*p*60000;t<b;t+=p*60000)if(X(t)>G+15&&X(t)<w-25)x.fillText(hm(t),X(t),h-8);
+  },tirets(v){x.setLineDash([5,4]);x.strokeStyle=css('--texte2');x.beginPath();x.moveTo(G,Y(v));x.lineTo(w-D,Y(v));x.stroke();x.setLineDash([]);},
+  fin(){if(survol!=null&&survol>=a&&survol<=b){x.strokeStyle=css('--texte2');x.beginPath();x.moveTo(X(survol),H);x.lineTo(X(survol),h-B);x.stroke();}
+    if(glisse){x.globalAlpha=.2;x.fillStyle=css('--s1');x.fillRect(X(glisse[0]),H,X(glisse[1])-X(glisse[0]),h-B-H);x.globalAlpha=1;}}};
+}
+function dessiner(){
+  if(!sec.length)return;
+  const max=+$('echelle').value,g=cadre('c1',max,max/4,v=>f(v)),x=g.x;g.axes();
+  x.save();x.beginPath();x.rect(G,0,g.w-G-D,g.h);x.clip();
+  x.strokeStyle=css('--s1');x.lineWidth=1;x.beginPath();let av=null,px=null,lo,hi,der;
+  // une colonne de pixels = du minimum au maximum, pour ne perdre aucune secousse
+  const vider=()=>{if(px!=null){x.lineTo(px,g.Y(lo));x.lineTo(px,g.Y(hi));x.lineTo(px,g.Y(der));}};
+  for(const[t,v]of sec){if(t<g.a-5000||t>g.b+5000)continue;const p=Math.round(g.X(t));
+    if(av!=null&&t-av>5000){vider();px=null;}
+    if(px===null){x.moveTo(p,g.Y(v));px=p;lo=hi=v;}else if(p!==px){vider();px=p;lo=hi=v;}
+    lo=Math.min(lo,v);hi=Math.max(hi,v);der=v;av=t;}
+  vider();x.stroke();
+  x.strokeStyle=css('--s2');x.lineWidth=2;x.beginPath();av=null;
+  for(const o of mins){const X=g.X(o.t+30000);av&&o.t-av<=60000?x.lineTo(X,g.Y(o.moy)):x.moveTo(X,g.Y(o.moy));av=o.t;}
+  x.stroke();x.lineWidth=1;g.tirets(+$('seuil').value);x.restore();g.fin();
+  const k=cadre('c2',60,20,v=>v),y=k.x;
+  y.save();y.beginPath();y.rect(G,0,k.w-G-D,k.h);y.clip();
+  y.fillStyle=css('--marche');for(const c of cycles){const u=k.X(c.vu),v=k.X(c.vuFin||k.b);y.fillRect(u,H,v-u,k.h-B-H);}
+  y.restore();k.axes();y.save();y.beginPath();y.rect(G,0,k.w-G-D,k.h);y.clip();
+  y.fillStyle=css('--s1');for(const o of mins)if(o.b){const u=k.X(o.t),l=Math.max(1,k.X(o.t+60000)-u-2);y.beginPath();y.roundRect(u+1,k.Y(o.b),l,k.h-B-k.Y(o.b),[Math.min(4,l/2),Math.min(4,l/2),0,0]);y.fill();}
+  k.tirets(+$('nsec').value);y.restore();k.fin();
+}
+for(const id of['c1','c2']){
+  const c=$(id),T=e=>{const r=c.getBoundingClientRect(),[a,b]=bornes();return Math.min(b,Math.max(a,a+(e.clientX-r.left-G)/(r.width-G-D)*(b-a)));};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const t=T(e);glisse=[t,t];};
+  c.onpointermove=e=>{const t=T(e);if(glisse)glisse[1]=t;
+    let i=0,j=sec.length-1;if(j<0)return;while(i<j){const m=(i+j)>>1;sec[m][0]<t?i=m+1:j=m;}
+    if(i&&t-sec[i-1][0]<sec[i][0]-t)i--;survol=sec[i][0];const o=mins.find(o=>survol>=o.t&&survol<o.t+60000),b=$('bulle');
+    b.innerHTML=`<b>${hms(survol)}</b><br>Cette seconde : ${f(sec[i][1])}`+(o?`<br>Moyenne 1 min : ${f(o.moy)}<br>Secondes qui bougent : ${o.b}`:'');
+    b.style.display='block';b.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';b.style.top=(e.clientY+14)+'px';dessiner();};
+  c.onpointerup=()=>{if(glisse){const[a,b]=glisse.sort((a,b)=>a-b);if(b-a>20000)vue=[a,b];glisse=null;dessiner();}};
+  c.onpointerleave=()=>{survol=null;$('bulle').style.display='none';dessiner();};
+  c.ondblclick=()=>{vue=null;dessiner();};
+}
+for(const i of['seuil','nsec','nmin','ncalme'])$(i).oninput=calculer;
+$('echelle').onchange=dessiner;onresize=dessiner;
+$('periodes').onclick=e=>{if(e.target.dataset.h!=null){duree=+e.target.dataset.h;vue=null;dessiner();}};
+$('fichier').onchange=()=>{vue=null;charger();};
+(async()=>{for(const n of await(await fetch('/fichiers')).json())$('fichier').add(new Option(n));await charger();})();
+setInterval(()=>{if($('direct').checked)charger();},10000);
+</script></body></html>
