@@ -24,6 +24,8 @@ logger:
 
 # Liaison avec Home Assistant : la carte publie, Home Assistant enregistre et notifie
 api:
+  # Ne jamais redémarrer parce que Home Assistant est absent (15 min par défaut)
+  reboot_timeout: 0s
   encryption:
     key: !secret api_cle
 
@@ -38,12 +40,20 @@ wifi:
   # Les SuperMini ont souvent du mal à se connecter à pleine puissance :
   # baisser l'émission est le correctif connu.
   output_power: 8.5dB
+  # Ni redémarrage si le Wi-Fi est absent (la mesure continue), ni mise en veille
+  # de la radio (la carte est sur secteur, la liaison est plus stable)
+  reboot_timeout: 0s
+  power_save_mode: none
   # Si le Wi-Fi est introuvable, la carte crée son propre réseau pour le régler.
   ap:
     ssid: "Laundry-Sentinel"
     password: !secret secours_mot_de_passe
 
 captive_portal:
+
+# Mémoire libre et cause du dernier démarrage
+debug:
+  update_interval: 60s
 
 # Page web de la carte (http://laundry-sentinel.local) : valeurs et réglages
 web_server:
@@ -75,6 +85,16 @@ globals:
     initial_value: "0"
   # 0 = arrêt, 1 = en marche, 2 = terminé, 3 = calibration (pour la LED)
   - id: etat
+    type: int
+    initial_value: "0"
+  # Tampon circulaire : les 60 dernières moyennes sur une minute, en millièmes
+  # de m/s². Une fois plein, la nouvelle mesure remplace la plus ancienne.
+  - id: histo
+    type: uint16_t[60]
+  - id: histo_pos
+    type: int
+    initial_value: "0"
+  - id: histo_nb
     type: int
     initial_value: "0"
   - id: led_tic
@@ -135,6 +155,26 @@ sensor:
     update_interval: 60s
     entity_category: diagnostic
 
+  - platform: debug
+    free:
+      name: "Mémoire libre"
+      entity_category: diagnostic
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Cause du dernier démarrage"
+      entity_category: diagnostic
+  # Dernière heure, de la plus ancienne à la plus récente minute, en millièmes de
+  # m/s². Permet de combler un trou après une coupure de connexion.
+  # 255 caractères au plus pour Home Assistant : 60 valeurs de 3 chiffres.
+  - platform: template
+    id: historique
+    name: "Historique (1 h)"
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: never
+
 button:
   - platform: restart
     id: redemarrer
@@ -185,6 +225,16 @@ interval:
           id(nb_secondes) += 1;
           if (id(nb_secondes) >= 60) {
             id(vibration_1min).publish_state(id(somme_minute) / id(nb_secondes));
+            const float milli = id(vibration_1min).state * 1000.0f + 0.5f;
+            id(histo)[id(histo_pos)] = milli > 999 ? 999 : (uint16_t) milli;
+            id(histo_pos) = (id(histo_pos) + 1) % 60;
+            if (id(histo_nb) < 60) id(histo_nb) += 1;
+            std::string texte;
+            for (int i = id(histo_nb); i > 0; i--) {
+              if (!texte.empty()) texte += ",";
+              texte += std::to_string(id(histo)[(id(histo_pos) - i + 60) % 60]);
+            }
+            id(historique).publish_state(texte);
             id(somme_minute) = 0;
             id(nb_secondes) = 0;
             id(traiter_minute).execute();

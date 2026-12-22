@@ -14,19 +14,25 @@ packages:
 esphome:
   on_boot:
     then:
-      - text_sensor.template.publish:
-          id: etat_txt
-          state: "arrêt"
+      # L'état est sauvegardé en mémoire flash : après un redémarrage,
+      # le suivi du cycle reprend où il en était
+      - lambda: |-
+          const int e = id(etat);
+          id(etat_txt).publish_state(e == 1 ? "en marche" : e == 2 ? "terminé" : "arrêt");
+          if (e != 0) id(duree_cycle).publish_state(id(minutes_cycle));
 
 globals:
+  - id: !extend etat
+    restore_value: true
   - id: minutes_vibrantes   # minutes consécutives au-dessus du seuil
     type: int
     initial_value: "0"
   - id: minutes_calmes      # minutes consécutives sous le seuil, pendant un cycle
     type: int
     initial_value: "0"
-  - id: debut_ms
-    type: uint32_t
+  - id: minutes_cycle       # minutes écoulées depuis le début du cycle
+    type: int
+    restore_value: true
     initial_value: "0"
 
 sensor:
@@ -102,7 +108,6 @@ script:
     then:
       - lambda: |-
           const float niveau = id(vibration_1min).state;
-          const uint32_t maintenant = millis();
 
           if (id(etat) != 1) {
             // ARRÊT ou TERMINÉ → EN MARCHE : assez de minutes d'affilée
@@ -112,7 +117,7 @@ script:
             if (id(minutes_vibrantes) >= (int) id(duree_debut).state) {
               id(etat) = 1;
               id(minutes_calmes) = 0;
-              id(debut_ms) = maintenant - id(minutes_vibrantes) * 60000;
+              id(minutes_cycle) = id(minutes_vibrantes);
               id(etat_txt).publish_state("en marche");
               ESP_LOGI("cycle", "Début de cycle détecté");
             }
@@ -120,8 +125,8 @@ script:
             // EN MARCHE → TERMINÉ : assez de minutes d'affilée sous le seuil d'arrêt
             const bool calme = niveau < id(seuil_arret).state;
             id(minutes_calmes) = calme ? id(minutes_calmes) + 1 : 0;
-            const uint32_t fin_ms = maintenant - id(minutes_calmes) * 60000;
-            id(duree_cycle).publish_state((fin_ms - id(debut_ms)) / 60000.0f);
+            id(minutes_cycle) += 1;
+            id(duree_cycle).publish_state(id(minutes_cycle) - id(minutes_calmes));
             if (id(minutes_calmes) >= (int) id(duree_fin).state) {
               id(etat) = 2;
               id(minutes_vibrantes) = 0;

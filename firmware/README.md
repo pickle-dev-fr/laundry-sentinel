@@ -59,9 +59,17 @@ Chaque minute, la moyenne sur 1 min est comparée à deux seuils (hystérésis) 
 | Minutes de vibration pour le démarrage   | 10 par défaut                                              |
 | Minutes de calme pour la fin             | 1 par défaut                                               |
 | Temps depuis le démarrage, Signal Wi-Fi  | Diagnostic                                                 |
+| Mémoire libre, Cause du dernier démarrage | Diagnostic                                                |
+| Historique (1 h)                         | Les 60 dernières moyennes par minute, en millièmes de m/s² ; désactivée par défaut dans Home Assistant |
 | Redémarrer                               | Bouton ; ou maintenir BOOT 5 s sur la carte                 |
 
 Les réglages se changent depuis Home Assistant ou la page web de la carte (`http://laundry-sentinel.local`), sans recompiler.
+
+## Coupures et redémarrages
+
+- Sans Wi-Fi ou sans Home Assistant, la carte continue à mesurer et à détecter. Elle ne redémarre pas d'elle-même pour autant.
+- Elle garde en mémoire la dernière heure (60 moyennes par minute). [`mesures/enregistrer.py`](../mesures/enregistrer.py) s'en sert pour combler les trous. Cet historique est perdu au redémarrage.
+- L'état et la durée du cycle sont sauvegardés en mémoire flash : après un redémarrage, le suivi reprend.
 
 ## LED
 
